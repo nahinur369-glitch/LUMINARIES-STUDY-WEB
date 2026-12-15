@@ -67,7 +67,7 @@
       min-height: 100%;
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       background-color: var(--bg-page);
       color: var(--text-primary);
       font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -389,12 +389,14 @@
     .left-sidebar {
       background-color: var(--bg-sidebar);
       border-right: 1px solid var(--border);
-      padding: 14px 12px 12px;
+      padding: 14px 12px 10px;
       display: flex;
       flex-direction: column;
       position: sticky;
       top: 0;
+      align-self: start;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       transition: background-color 0.22s ease, border-color 0.22s ease;
     }
@@ -537,8 +539,9 @@
     /* Functional Account Panel at Bottom of Sidebar */
     .account-dock {
       position: relative;
-      margin-top: 8px;
-      padding-top: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+      padding-bottom: 2px;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -824,6 +827,10 @@
     .recent-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: pointer; transition: all var(--transition); }
     .recent-row:hover { background: var(--bg-card-subtle); }
     .recent-row.active { background: var(--bg-mint-active); border-color: var(--accent); }
+    .recent-del-btn { margin-left: auto; flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.72; transition: all var(--transition); }
+    .recent-del-btn:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); color: #dc2626; opacity: 1; }
+    .chat-clear-btn { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-size: 11px; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+    .chat-clear-btn:hover { border-color: rgba(239,68,68,0.45); color: #dc2626; background: rgba(239,68,68,0.08); }
     .recent-ico { width: 32px; height: 32px; border-radius: 9px; background: var(--bg-mint-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .recent-meta { flex: 1; min-width: 0; }
     .recent-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2533,7 +2540,7 @@
         box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
         display: flex; flex-direction: column; gap: 3px;
       }
-      .chat-up-popover.align-right { left: auto; right: 0; width: 290px; }
+      .chat-up-popover.align-right { left: auto; right: 0; width: 332px; max-width: calc(100vw - 24px); }
       .chat-up-popover.hidden { display: none; }
       .chat-pop-head {
         font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
@@ -2547,7 +2554,8 @@
       }
       .chat-pop-item:hover { background: var(--bg-mint-soft); }
       .chat-pop-item.active { background: var(--bg-mint-active); }
-      .chat-pop-item-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .chat-pop-item-main { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; overflow: hidden; }
+      .chat-pop-item-main > div { min-width: 0; flex: 1; overflow: hidden; }
       .chat-pop-item-ico { font-size: 15px; flex-shrink: 0; }
       .chat-pop-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .chat-pop-item-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
@@ -3102,7 +3110,7 @@
           <ul class="nav-list">
             <li><button class="nav-item active" data-nav="Home" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> <span data-i18n="navExplore">Explore</span></button></li>
             <li><button class="nav-item" data-nav="Chat" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M5 19l1 2 1-2 2-1-2-1-1-2-1 2-2 1 2 1z"/></svg> <span>AI Assistant</span></button></li>
-            <li><button class="nav-item" data-nav="LearnCompete" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> <span>Learn &amp; Compete</span><span class="nav-new-pill">NEW</span></button></li>
+            <li><button class="nav-item" data-nav="LearnCompete" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> <span>Learn &amp; Compete</span></button></li>
             <li><button class="nav-item" data-nav="Leaderboard" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg> <span>Leaderboard</span></button></li>
           </ul>
 
@@ -3211,7 +3219,7 @@
 
       <!-- Clean Reorganized Hero (Illustration Completely Removed) -->
       <section class="hero-block">
-        <div id="heroEyebrow" class="hero-greeting">GOOD EVENING, GUEST</div>
+        <div id="heroEyebrow" class="hero-greeting">GOOD EVENING</div>
         <h1 class="hero-title"><span id="heroTitle1" style="color:var(--text-primary);" data-i18n="heroTitle1">Imagine more,</span> <span id="heroTitle2" data-i18n="heroTitle2">do anything.</span></h1>
         <p id="heroSubtitle" class="hero-desc">Chat, create, learn, solve &mdash; all in one place.</p>
       </section>
@@ -3337,7 +3345,10 @@
         <div class="chat-sidebar">
           <div class="chat-sidebar-head">
             <div class="sidebar-section-lbl" style="padding:0;margin:0;">Saved Chats</div>
-            <button id="chatSidebarHideInnerBtn" class="chat-hide-sb-btn" type="button" title="Hide sidebar">&laquo; Hide</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="clearAllChatsBtn" class="chat-clear-btn" type="button" title="Delete all chat history">Delete All</button>
+              <button id="chatSidebarHideInnerBtn" class="chat-hide-sb-btn" type="button" title="Hide sidebar">&laquo; Hide</button>
+            </div>
           </div>
           <div id="chatHistoryList" class="recent-list"></div>
         </div>
@@ -3633,7 +3644,7 @@
                 <li>GPT-4o Mini</li>
                 <li>Lumin Study Model</li>
                 <li>Gemini 2.5 Flash</li>
-                <li>Claude Haiku Fast</li>
+                <li>Qwen 2.5</li>
                 <li>DeepSeek Coder Lite</li>
               </ul>
               <button id="selectPlanProBtn" type="button" class="btn-solid-sm" style="margin-top:auto;">Upgrade to Pro ($5/mo)</button>
@@ -3651,8 +3662,21 @@
                 <li>Astra</li>
                 <li>Gemini Hydrogen 3.8 Flash</li>
                 <li>Gemini 3.1 Pro</li>
+                <li><strong>API Key Subscription Included</strong></li>
               </ul>
               <button id="selectPlanUltraBtn" type="button" class="btn-solid-sm" style="margin-top:auto;">Upgrade to Ultra ($10/mo)</button>
+            </div>
+          </div>
+          <div id="ultraApiSubBox" style="margin-top:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card-subtle);display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">🔑 Ultra API Key Subscription ($10/mo)</strong>
+              <span id="ultraApiStatusPill" class="tag-pill">Locked • Upgrade to Ultra</span>
+            </div>
+            <p id="ultraApiSubDesc" style="font-size:12px;color:var(--text-secondary);line-height:1.45;">Included with the $10/month Ultra Frontier plan — generate and copy your personal LUMINARIES API key for external apps &amp; scripts.</p>
+            <div id="ultraApiControls" class="hidden" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="ultraSubKeyInput" class="ws-input" style="flex:1;min-width:180px;font-family:monospace;font-size:12px;" type="text" readonly />
+              <button id="copyUltraKeyBtn" class="btn-outline-sm" type="button">Copy Key</button>
+              <button id="regenUltraKeyBtn" class="btn-outline-sm" type="button">Regenerate</button>
             </div>
           </div>
         </div>
@@ -4175,12 +4199,12 @@
 
       const TOOLS_CATALOG = [
         { id: 'home-teacher', name: '🎓 Home Teacher (Live Voice AI)', tag: 'Live Talking Tutor', featured: true, desc: 'Your live personal AI tutor — talks aloud, teaches step-by-step on an interactive blackboard, listens to your voice questions, and quizzes you in real time.', placeholder: '' },
-        { id: 'cognitive-blindspot-radar', name: '00. Cognitive Blind-Spot Radar', tag: 'Flagship Innovation', featured: true, desc: 'Detects dangerous "illusion of competence" blind spots (High Confidence vs. Low Mastery), models Ebbinghaus forgetting-curve decay, and builds a zero-waste revision schedule.', placeholder: '' },
-        { id: 'ai-viva-simulator', name: '01. AI Viva Simulator', tag: 'Top recommendation', featured: true, desc: 'AI acts like a university examiner — asks questions one by one, evaluates spoken or written answers, and gives feedback with follow-ups.', placeholder: '' },
-        { id: 'past-paper-intelligence', name: '02. Past Paper Intelligence', tag: 'Exam Analytics', desc: 'Upload previous examination papers, identify recurring topics, compare patterns across years, and generate a topic-wise preparation report.', placeholder: '' },
-        { id: 'algorithm-visualizer', name: '03. Algorithm Visualizer', tag: 'CSE Interactive', desc: 'Visualize sorting and searching, linked list, stack, queue, and BST operations with live step-by-step explanations.', placeholder: '' },
-        { id: 'knowledge-graph-builder', name: '04. Knowledge Graph Builder', tag: 'Concept Map', desc: 'Upload or paste lecture materials to extract key concepts, visually connect related topics, and explore dependencies.', placeholder: '' },
-        { id: 'assignment-rubric-analyzer', name: '05. Assignment Rubric Analyzer', tag: 'Pre-Submit Check', desc: 'Upload assignment instructions, rubric, and draft to check requirement coverage, spot missing sections, and get score estimates.', placeholder: '' },
+        { id: 'cognitive-blindspot-radar', name: 'Cognitive Blind-Spot Radar', tag: 'Study Analytics', featured: true, desc: 'Detects dangerous "illusion of competence" blind spots (High Confidence vs. Low Mastery), models Ebbinghaus forgetting-curve decay, and builds a zero-waste revision schedule.', placeholder: '' },
+        { id: 'ai-viva-simulator', name: 'AI Viva Simulator', tag: 'Oral Exam', featured: true, desc: 'AI acts like a university examiner — asks questions one by one, evaluates spoken or written answers, and gives feedback with follow-ups.', placeholder: '' },
+        { id: 'past-paper-intelligence', name: 'Past Paper Intelligence', tag: 'Exam Analytics', desc: 'Upload previous examination papers, identify recurring topics, compare patterns across years, and generate a topic-wise preparation report.', placeholder: '' },
+        { id: 'algorithm-visualizer', name: 'Algorithm Visualizer', tag: 'CSE Interactive', desc: 'Visualize sorting and searching, linked list, stack, queue, and BST operations with live step-by-step explanations.', placeholder: '' },
+        { id: 'knowledge-graph-builder', name: 'Knowledge Graph Builder', tag: 'Concept Map', desc: 'Upload or paste lecture materials to extract key concepts, visually connect related topics, and explore dependencies.', placeholder: '' },
+        { id: 'assignment-rubric-analyzer', name: 'Assignment Rubric Analyzer', tag: 'Pre-Submit Check', desc: 'Upload assignment instructions, rubric, and draft to check requirement coverage, spot missing sections, and get score estimates.', placeholder: '' },
         { id: 'pdf-summarizer', name: 'PDF Summarizer', tag: 'Document', desc: 'Upload a PDF or paste text to extract concise bullet summaries.', placeholder: 'Paste PDF text or choose a file above...' },
         { id: 'writing-assistant', name: 'Writing Assistant', tag: 'Writing', desc: 'Polish tone, fix grammar, and run instant local readability checks.', placeholder: 'Paste your text to improve clarity and grammar...' },
         { id: 'code-debugger', name: 'Code Debugger', tag: 'Developer', desc: 'Diagnose bugs in JavaScript, Python, HTML, or CSS with clear fixes.', placeholder: 'Paste your code and error message here...' },
@@ -4332,7 +4356,7 @@
         const firstName = displayName.split(' ')[0];
         const plan = activeSession.plan || (activeSession.isGuest ? 'Guest' : 'Free');
 
-        document.getElementById('heroEyebrow').textContent = getGreetingPrefix() + ', ' + firstName.toUpperCase();
+        document.getElementById('heroEyebrow').textContent = (signedIn && !activeSession.isGuest) ? (getGreetingPrefix() + ', ' + firstName.toUpperCase()) : getGreetingPrefix();
         document.getElementById('topUserName').textContent = firstName;
         document.getElementById('sideAcctName').textContent = displayName;
         document.getElementById('sideAcctEmail').textContent = activeSession.email;
@@ -6501,7 +6525,7 @@ You are a conversational assistant, not a search-result summarizer.`;
         { id: 'gpt-4o-mini', name: 'GPT-4o Mini', tier: 'pro', badge: '$5 Pro' },
         { id: 'lumin-study', name: 'Lumin Study Model', tier: 'pro', badge: '$5 Pro' },
         { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', tier: 'pro', badge: '$5 Pro' },
-        { id: 'claude-haiku-fast', name: 'Claude Haiku Fast', tier: 'pro', badge: '$5 Pro' },
+        { id: 'qwen-2.5', name: 'Qwen 2.5', tier: 'pro', badge: '$5 Pro' },
         { id: 'deepseek-coder-lite', name: 'DeepSeek Coder Lite', tier: 'pro', badge: '$5 Pro' },
         { id: 'claude-opus', name: 'Claude Opus', tier: 'ultra', badge: '$10 Ultra' },
         { id: 'gpt-6', name: 'GPT-6', tier: 'ultra', badge: '$10 Ultra' },
@@ -6578,6 +6602,23 @@ You are a conversational assistant, not a search-result summarizer.`;
         if (bFree) bFree.textContent = activePlanTier === 'free' ? '✓ Current Plan' : 'Switch to Free';
         if (bPro) bPro.textContent = activePlanTier === 'pro' ? '✓ Pro Active ($5/mo)' : 'Upgrade to Pro ($5/mo)';
         if (bUltra) bUltra.textContent = activePlanTier === 'ultra' ? '✓ Ultra Active ($10/mo)' : 'Upgrade to Ultra ($10/mo)';
+
+        const uBox = document.getElementById('ultraApiControls');
+        const uPill = document.getElementById('ultraApiStatusPill');
+        const uInp = document.getElementById('ultraSubKeyInput');
+        if (uBox && uPill && uInp) {
+          const isUltra = activePlanTier === 'ultra';
+          uBox.classList.toggle('hidden', !isUltra);
+          uPill.textContent = isUltra ? 'Active • $10/mo Subscription' : 'Locked • Upgrade to Ultra';
+          if (isUltra) {
+            let subKey = readStore('luminaries_ultra_sub_api_key_v1', '', false);
+            if (!subKey) {
+              subKey = 'lum_ultra_' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+              writeStore('luminaries_ultra_sub_api_key_v1', subKey, false);
+            }
+            uInp.value = subKey;
+          }
+        }
       }
 
       function setPlanTier(tier) {
@@ -6660,9 +6701,21 @@ You are a conversational assistant, not a search-result summarizer.`;
         appState.chats.forEach(c => {
           const row = document.createElement('div');
           row.className = 'recent-row' + (c.id === appState.activeChatId ? ' active' : '');
-          row.innerHTML = '<div class="recent-meta"><div class="recent-title"></div><div class="recent-time"></div></div>';
+          row.innerHTML = '<div class="recent-meta"><div class="recent-title"></div><div class="recent-time"></div></div><button type="button" class="recent-del-btn" title="Delete this chat" aria-label="Delete chat">🗑</button>';
           row.querySelector('.recent-title').textContent = c.title;
           row.querySelector('.recent-time').textContent = c.category + ' • ' + c.time;
+          row.querySelector('.recent-del-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            appState.chats = appState.chats.filter(item => item.id !== c.id);
+            if (!appState.chats.length) {
+              createNewChat(appState.activeCategory || 'Chat');
+            } else if (appState.activeChatId === c.id) {
+              appState.activeChatId = appState.chats[0].id;
+            }
+            saveAppState();
+            renderChatWorkspace();
+            showToast('Chat deleted from history');
+          });
           row.addEventListener('click', () => {
             appState.activeChatId = c.id;
             syncChatModeUI(c.category);
@@ -6920,6 +6973,16 @@ You are a conversational assistant, not a search-result summarizer.`;
       }
 
       document.getElementById('newChatBtn').addEventListener('click', () => { createNewChat(appState.activeCategory); renderChatWorkspace(); });
+      const clearAllChatsBtn = document.getElementById('clearAllChatsBtn');
+      if (clearAllChatsBtn) {
+        clearAllChatsBtn.addEventListener('click', () => {
+          appState.chats = [];
+          createNewChat(appState.activeCategory || 'Chat');
+          saveAppState();
+          renderChatWorkspace();
+          showToast('All chat history deleted');
+        });
+      }
       let pendingChatAttachments = [];
       let lastChatAttachedDoc = null;
 
@@ -7895,7 +7958,7 @@ Tip: Tap "🎙️ Enable Mic & Talk" on the right to grant microphone access and
               <div style="overflow-x:auto;"><table class="nt-table" id="cbCohortTable"></table></div>
             </div>
           </div>
-          <div id="cbAiOut" class="tool-output">Tip: Answer any question in "01. AI Viva Simulator" with your Confidence rating — it automatically syncs your real mastery here in real time!</div>
+          <div id="cbAiOut" class="tool-output">Tip: Answer any question in "AI Viva Simulator" with your Confidence rating — it automatically syncs your real mastery here in real time!</div>
         `;
         container.appendChild(wrap);
 
@@ -10015,6 +10078,22 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
       document.getElementById('selectPlanFreeBtn').addEventListener('click', () => setPlanTier('free'));
       document.getElementById('selectPlanProBtn').addEventListener('click', () => setPlanTier('pro'));
       document.getElementById('selectPlanUltraBtn').addEventListener('click', () => setPlanTier('ultra'));
+      const copyUltraBtn = document.getElementById('copyUltraKeyBtn');
+      if (copyUltraBtn) {
+        copyUltraBtn.addEventListener('click', () => {
+          const k = (document.getElementById('ultraSubKeyInput') || {}).value || '';
+          if (k) { copyText(k); showToast('Ultra Subscription API Key copied!'); }
+        });
+      }
+      const regenUltraBtn = document.getElementById('regenUltraKeyBtn');
+      if (regenUltraBtn) {
+        regenUltraBtn.addEventListener('click', () => {
+          const newK = 'lum_ultra_' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+          writeStore('luminaries_ultra_sub_api_key_v1', newK, false);
+          renderPlanAndModelUI();
+          showToast('New Ultra Subscription API Key generated!');
+        });
+      }
       renderPlanAndModelUI();
 
 
@@ -11075,11 +11154,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
 
       // Append-only duplicate-proof XP transaction ledger + optional server sync
       async function awardArenaXP(st, eventKey, sourceType, label, xpAmount) {
-        if (!isArenaSignedIn()) {
-          if (typeof showToast === 'function') showToast('Please log in to earn points & coins!');
-          if (typeof openAuthModal === 'function') openAuthModal('login');
-          return { awarded: false, reason: 'Log in required to earn points/coins' };
-        }
+        // Guest & logged-in learners can both run challenges/courses and earn coins & XP seamlessly
         if (st.xpTransactions.some(t => t.eventKey === eventKey)) {
           return { awarded: false, reason: 'Already claimed' };
         }
@@ -11222,7 +11297,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
           });
         }
         return Array.from(map.values())
-          .filter(r => r.xp > 0 || r.isYou)
+          .filter(r => r.xp > 0)
           .sort((a, b) => b.xp - a.xp || b.streak - a.streak || b.solved - a.solved);
       }
 
@@ -11244,8 +11319,8 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
           const myRow = myIdx >= 0 ? lb[myIdx] : null;
           const myRank = myIdx >= 0 ? myIdx + 1 : 1;
 
-          if (pill && myRow) {
-            pill.textContent = `Your Rank #${myRank} • ${myRow.xp} pts`;
+          if (pill) {
+            pill.textContent = myRow ? `Your Rank #${myRank} • ${myRow.xp} pts` : 'Not Ranked Yet • 0 pts';
           }
 
           const first = lb[0] || null;
@@ -11291,12 +11366,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
 
           body.innerHTML = `
             <div class="lb-page">
-              ${!isArenaSignedIn() ? `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);">
-                  <div style="font-size:13px;color:var(--text-primary);line-height:1.45;">🔒 <strong>Guest Mode:</strong> Only logged-in users can earn coins &amp; claim an official rank on the podium.</div>
-                  <button id="lbGuestLoginBtn" class="btn-solid-sm" type="button">Log In / Sign Up</button>
-                </div>
-              ` : ''}
+
               <div class="lb-topbar">
                 <div class="lb-scope-tabs" role="tablist">
                   <button class="lb-scope-btn ${scope === 'all_time' ? 'active' : ''}" data-lb-scope-main="all_time" type="button">🏆 All-Time</button>
@@ -11344,7 +11414,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                     </tr>
                   </thead>
                   <tbody>
-                    ${lb.map((r, i) => {
+                    ${lb.length ? lb.map((r, i) => {
                       const rank = i + 1;
                       const badgeHtml = rank === 1
                         ? '<span class="lb-rank-badge r1" title="Rank 1">🥇</span>'
@@ -11370,7 +11440,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                           <td style="text-align:right;"><span class="lb-pts-cell">⚡ ${r.xp} <span class="lb-pts-unit">pts</span></span></td>
                         </tr>
                       `;
-                    }).join('')}
+                    }).join('') : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-secondary);">No ranked learners yet — complete a course exam or challenge in Learn &amp; Compete to claim #1!</td></tr>'}
                   </tbody>
                 </table>
               </div>
@@ -11399,8 +11469,6 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
             });
           }
 
-          const lbGuestBtn = document.getElementById('lbGuestLoginBtn');
-          if (lbGuestBtn) lbGuestBtn.addEventListener('click', () => openAuthModal('login'));
           const goLearn = document.getElementById('lbGoLearnBtn');
           if (goLearn) {
             goLearn.addEventListener('click', () => {
@@ -11487,17 +11555,10 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
               <button class="a2-nav-pill ${activeView === 'achievements' ? 'active' : ''}" data-a2-view="achievements" type="button">🎖️ Achievements</button>
             </div>
 
-            ${!isArenaSignedIn() ? `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 16px;margin-bottom:14px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);">
-                <div style="font-size:13px;color:var(--text-primary);line-height:1.45;">🔒 <strong>Guest Mode:</strong> Only logged-in users can earn coins &amp; points or rank on the Leaderboard. Log in to start earning!</div>
-                <button id="a2GuestLoginBtn" class="btn-solid-sm" type="button">Log In to Earn Coins</button>
-              </div>
-            ` : ''}
+
             <div id="a2Content"></div>
           `;
           body.innerHTML = shellHtml;
-          const guestLoginBtn = document.getElementById('a2GuestLoginBtn');
-          if (guestLoginBtn) guestLoginBtn.addEventListener('click', () => openAuthModal('login'));
 
           const searchInput = document.getElementById('a2GlobalSearch');
           if (searchInput) {
@@ -11858,7 +11919,10 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button class="btn-outline-sm" id="a2AskTutorBtn" type="button">🤖 Ask AI Teacher</button>
-                    <button class="btn-primary-sm" id="a2StartTimedBtn" type="button">⚡ Start Timed Challenge &rarr;</button>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                      <button class="btn-outline-sm" id="a2StartTimedBtn" type="button">⚡ Start Timed Challenge</button>
+                      <button class="btn-primary-sm" id="a2CourseExamBtn" type="button">🎓 Take Course Exam (+100 Coins/XP)</button>
+                    </div>
                   </div>
                 </div>
 
@@ -11979,8 +12043,11 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
-                      <span style="font-size:12px;color:var(--text-secondary);">${selectedLevelIdx < 3 ? `Study all ${stepLessons.length} milestones to unlock ${course.levels[selectedLevelIdx + 1].level}. XP is awarded once all 4 levels complete.` : `Study all ${stepLessons.length} Expert milestones to claim +${courseTotalXp} XP (one-time).`}</span>
-                      <button class="btn-primary-sm" id="a2CompleteLevelBtn" type="button">${isDone ? 'Level Completed ✓' : (selectedLevelIdx < 3 ? `Complete ${lv.level} & Unlock Next →` : `Complete Full Course (+${courseTotalXp} XP)`)}</button>
+                      <span style="font-size:12px;color:var(--text-secondary);">${selectedLevelIdx < 3 ? `Study all ${stepLessons.length} milestones to unlock ${course.levels[selectedLevelIdx + 1].level}.` : `Study all ${stepLessons.length} Expert milestones to complete the course & take the final exam (+100 Coins/XP).`}</span>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button class="btn-outline-sm" id="a2TakeExamFooterBtn" type="button">🎓 Take Exam (+100 Coins/XP)</button>
+                        <button class="btn-primary-sm" id="a2CompleteLevelBtn" type="button">${isDone ? 'Level Completed ✓' : (selectedLevelIdx < 3 ? `Complete ${lv.level} & Unlock Next →` : `Complete Full Course (+${courseTotalXp} XP)`)}</button>
+                      </div>
                     </div>
                   </div>
 
@@ -12194,7 +12261,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                 }, 1000);
                 const closeTimed = () => { clearInterval(iv); mEl.remove(); };
                 document.getElementById('a2CloseTimed').addEventListener('click', closeTimed);
-                document.getElementById('a2SubmitTimed').addEventListener('click', () => {
+                document.getElementById('a2SubmitTimed').addEventListener('click', async () => {
                   clearInterval(iv);
                   let ok = 0;
                   qs.forEach((item, qi) => {
@@ -12203,10 +12270,24 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
                   });
                   const pct = Math.round((ok / qs.length) * 100);
                   const rEl = document.getElementById('a2TimedRes');
-                  rEl.style.color = pct >= 75 ? 'var(--accent)' : '#f87171';
-                  rEl.textContent = `Score: ${ok}/${qs.length} (${pct}%) — ${pct >= 75 ? 'Excellent Mastery!' : 'Review the milestones and retry.'}`;
+                  if (pct >= 50) {
+                    const exRes = await awardArenaXP(st, 'course_exam:' + course.id, 'exam', `Course Exam: ${course.title}`, 100);
+                    rEl.style.color = 'var(--accent)';
+                    rEl.textContent = exRes.awarded
+                      ? `Score: ${ok}/${qs.length} (${pct}%) — Passed! +100 Coins & XP earned!`
+                      : `Score: ${ok}/${qs.length} (${pct}%) — Passed! (Exam coins already claimed)`;
+                    if (exRes.awarded) showToast(`🎓 Passed ${course.title} Exam! +100 Coins & XP awarded!`);
+                    renderArena();
+                  } else {
+                    rEl.style.color = '#f87171';
+                    rEl.textContent = `Score: ${ok}/${qs.length} (${pct}%) — Need 50%+ to earn exam coins. Review and retry!`;
+                  }
                 });
               });
+              const courseExamBtn = document.getElementById('a2CourseExamBtn');
+              const takeExamFooterBtn = document.getElementById('a2TakeExamFooterBtn');
+              if (courseExamBtn) courseExamBtn.addEventListener('click', () => document.getElementById('a2StartTimedBtn').click());
+              if (takeExamFooterBtn) takeExamFooterBtn.addEventListener('click', () => document.getElementById('a2StartTimedBtn').click());
               document.getElementById('a2CheckLvQuiz').addEventListener('click', () => {
                 const picked = box.querySelector('input[name="a2LvQuiz"]:checked');
                 const msg = document.getElementById('a2LvQuizMsg');
