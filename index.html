@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LUMINARIES — Imagine more, do anything.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,6 +65,9 @@
 
     html, body {
       min-height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: var(--bg-page);
       color: var(--text-primary);
       font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -838,8 +841,8 @@
        4. FULL-SCREEN WORKSPACES & DIALOGS (DARK-MODE COMPLETE)
        ============================================================ */
     .workspace-backdrop {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      background: var(--bg-page); z-index: 70; display: flex; flex-direction: column;
+      position: fixed; inset: 0; width: 100%; max-width: 100%; height: 100vh; height: 100dvh;
+      background: var(--bg-page); z-index: 70; display: flex; flex-direction: column; overflow: hidden;
       transition: background-color 0.22s ease;
     }
 
@@ -848,7 +851,7 @@
       align-items: center; justify-content: center; padding: 18px;
     }
 
-    .workspace-modal { width: 100%; height: 100%; background: var(--bg-page); display: flex; flex-direction: column; overflow: hidden; }
+    .workspace-modal { width: 100%; max-width: 100%; min-width: 0; height: 100%; background: var(--bg-page); display: flex; flex-direction: column; overflow: hidden; }
 
     .workspace-backdrop.dialog-backdrop .workspace-modal {
       max-width: 560px; height: auto; max-height: 88vh; background: var(--bg-card);
@@ -878,15 +881,19 @@
 
     .modal-scroll { flex: 1; overflow-y: auto; padding: 24px; }
 
-    .chat-layout { flex: 1; display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 0; }
-    .chat-sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .chat-main { display: flex; flex-direction: column; min-height: 0; }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
-    .msg-bubble { max-width: 78%; padding: 13px 16px; border-radius: 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .chat-layout { position: relative; flex: 1; width: 100%; min-width: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 0; overflow: hidden; }
+    .chat-sidebar { min-width: 0; background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .chat-mobile-backdrop { display: none; }
+    .chat-main { width: 100%; min-width: 0; max-width: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .chat-messages { flex: 1 1 auto; width: 100%; min-width: 0; max-width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .msg-bubble { width: fit-content; max-width: 78%; min-width: 0; padding: 13px 16px; border-radius: 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
+    .msg-bubble > div { min-width: 0; max-width: 100%; }
+    .msg-bubble pre, .msg-bubble code { max-width: 100%; overflow-x: auto; }
+    .msg-bubble img { max-width: 100%; height: auto; }
     .msg-bubble.user { align-self: flex-end; background: var(--accent); color: #ffffff; border-bottom-right-radius: 4px; }
     body.dark-theme .msg-bubble.user { color: #051610; font-weight: 500; }
     .msg-bubble.ai { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); border-bottom-left-radius: 4px; }
-    .msg-acts { display: flex; gap: 8px; margin-top: 8px; }
+    .msg-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .msg-act-btn { background: transparent; border: 1px solid var(--border-strong); color: var(--text-secondary); border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .msg-act-btn:hover { border-color: var(--accent); color: var(--accent-text); }
     .chat-composer { padding: 14px 24px; background: var(--bg-card); border-top: 1px solid var(--border); display: flex; gap: 10px; }
@@ -971,8 +978,9 @@
       .left-sidebar.mobile-open { transform: translateX(0); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
       .center-main { padding: 22px 16px 36px; }
       .explore-grid { grid-template-columns: 1fr; }
-      .chat-layout { grid-template-columns: 1fr; }
-      .chat-sidebar { display: none; }
+      .dashboard-shell, .center-main { min-width: 0; max-width: 100%; }
+      .mobile-header { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+      .left-sidebar { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
     }
 
     /* ============================================================
@@ -2308,12 +2316,196 @@
       body.dark-theme .chat-send-circle { color: #051610; }
       .chat-send-circle:hover { background: var(--accent-hover); transform: scale(1.04); }
 
-      @media (max-width: 720px) {
-        .chat-layout { grid-template-columns: 0px minmax(0, 1fr); }
-        .chat-layout.mobile-sb-open { grid-template-columns: 220px minmax(0, 1fr); }
-        .chat-layout:not(.mobile-sb-open) .chat-sidebar { padding: 0; border-right: none; overflow: hidden; opacity: 0; pointer-events: none; }
-        .chat-composer-shell { padding: 8px 10px 12px; }
+      @media (max-width: 768px) {
+        #chatModalBackdrop .modal-header {
+          padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+          width: 100%;
+          min-width: 0;
+        }
+        #chatModalBackdrop .modal-header > div {
+          min-width: 0;
+          max-width: 100%;
+        }
+        #chatModalBackdrop .modal-header > div:first-child {
+          flex: 1 1 100%;
+          flex-wrap: nowrap !important;
+          gap: 8px !important;
+        }
+        #chatModalBackdrop .modal-header > div:last-child {
+          width: 100%;
+          justify-content: space-between;
+          gap: 8px !important;
+        }
+        #chatModalTitle {
+          font-size: 14.5px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          min-width: 0;
+          flex: 1 1 auto;
+        }
+        .chat-toggle-sb-btn {
+          min-height: 36px;
+          padding: 0 10px;
+          font-size: 12px;
+          flex-shrink: 0;
+        }
+        #chatModalBackdrop .modal-header .btn-outline-sm {
+          min-height: 36px;
+          padding: 7px 12px;
+          font-size: 12.5px;
+          flex: 1 1 auto;
+          text-align: center;
+        }
+        .chat-layout,
+        .chat-layout.sidebar-collapsed {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
+          flex: 1 1 auto;
+          min-height: 0;
+          position: relative;
+          overflow: hidden;
+        }
+        .chat-layout .chat-sidebar,
+        .chat-layout.sidebar-collapsed .chat-sidebar {
+          position: absolute;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: min(280px, 84vw);
+          max-width: 84vw;
+          z-index: 45;
+          padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+          border-right: 1px solid var(--border);
+          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+          transform: translateX(-105%);
+          opacity: 0;
+          pointer-events: none;
+          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+          display: flex;
+        }
+        .chat-layout.mobile-sb-open .chat-sidebar {
+          transform: translateX(0);
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .chat-layout.mobile-sb-open .chat-mobile-backdrop {
+          display: block;
+          position: absolute;
+          inset: 0;
+          z-index: 40;
+          background: rgba(5, 10, 8, 0.45);
+          backdrop-filter: blur(2px);
+        }
+        .chat-main {
+          flex: 1 1 auto;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+        }
+        .chat-messages {
+          flex: 1 1 auto;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
+          padding: 14px 12px 18px;
+          gap: 12px;
+        }
+        .msg-bubble {
+          max-width: 85%;
+          padding: 11px 14px;
+          font-size: 14px;
+          line-height: 1.55;
+        }
+        .msg-act-btn {
+          min-height: 32px;
+          padding: 5px 10px;
+          font-size: 12px;
+        }
+        .chat-composer-shell {
+          width: 100%;
+          min-width: 0;
+          flex-shrink: 0;
+          padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+          background: var(--bg-page);
+          border-top: 1px solid var(--border);
+        }
+        .chat-composer-box {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          border-radius: 18px;
+          padding: 10px 12px 8px;
+          gap: 8px;
+        }
+        .chat-composer-box textarea {
+          font-size: 15px;
+          min-height: 26px;
+        }
+        .chat-composer-toolbar {
+          flex-wrap: nowrap;
+          gap: 6px;
+          width: 100%;
+          min-width: 0;
+        }
+        .chat-toolbar-left {
+          flex: 1 1 auto;
+          min-width: 0;
+          gap: 4px;
+        }
+        .chat-toolbar-right {
+          flex: 0 1 auto;
+          min-width: 0;
+          gap: 4px;
+        }
+        .chat-popover-anchor {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .chat-picker-trigger {
+          min-height: 36px;
+          height: 36px;
+          padding: 0 8px;
+          gap: 4px;
+          font-size: 12px;
+          max-width: 100%;
+        }
+        #chatModelTriggerLbl {
+          display: inline-block;
+          max-width: 84px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .chat-plus-btn,
+        .chat-tool-icon-btn,
+        .chat-send-circle {
+          width: 36px;
+          height: 36px;
+          min-width: 36px;
+          min-height: 36px;
+        }
         .chat-composer-model-lbl { display: none; }
+        .chat-up-popover,
+        .chat-up-popover.align-right {
+          max-width: calc(100vw - 24px);
+        }
+      }
+      @media (max-width: 400px) {
+        .chat-composer-box { padding: 10px 10px 8px; }
+        .chat-composer-toolbar { gap: 4px; }
+        .chat-toolbar-left, .chat-toolbar-right { gap: 3px; }
+        #chatModelTriggerLbl { max-width: 64px; }
+        .chat-picker-trigger { padding: 0 6px; font-size: 11.5px; }
       }
 
     
@@ -2523,6 +2715,178 @@
       .side-search-item-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .side-search-item-sub { font-size: 11px; color: var(--text-secondary); }
 
+
+      /* ============================================================
+         CHATGPT-STYLE CONVERSATIONAL MARKDOWN, CODE & TYPING UI
+         ============================================================ */
+      .msg-bubble.ai {
+        white-space: normal;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      }
+      .msg-bubble.ai .md-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        max-width: 100%;
+        line-height: 1.65;
+        font-size: 14.5px;
+        color: var(--text-primary);
+      }
+      .msg-bubble.ai .md-body p { margin: 0; }
+      .msg-bubble.ai .md-body h1,
+      .msg-bubble.ai .md-body h2,
+      .msg-bubble.ai .md-body h3 {
+        margin: 6px 0 2px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+      .msg-bubble.ai .md-body h1 { font-size: 17px; }
+      .msg-bubble.ai .md-body h2 { font-size: 15.5px; }
+      .msg-bubble.ai .md-body h3 { font-size: 14.5px; }
+      .msg-bubble.ai .md-body ul,
+      .msg-bubble.ai .md-body ol {
+        margin: 0;
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .msg-bubble.ai .md-body li { line-height: 1.6; }
+      .msg-bubble.ai .md-body blockquote {
+        margin: 2px 0;
+        padding: 8px 12px;
+        border-left: 3px solid var(--accent);
+        background: var(--bg-card-subtle);
+        border-radius: 0 10px 10px 0;
+        color: var(--text-secondary);
+      }
+      .msg-bubble.ai .md-body a {
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        font-weight: 500;
+        word-break: break-word;
+      }
+      .msg-bubble.ai .md-body a:hover { color: var(--accent); }
+      .msg-bubble.ai .md-inline-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.07);
+        color: var(--text-primary);
+      }
+      body.dark-theme .msg-bubble.ai .md-inline-code {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .md-code-card {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #263244;
+        background: #0d1320;
+        color: #e5edf7;
+        margin: 2px 0;
+      }
+      .md-code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background: #161f30;
+        border-bottom: 1px solid #263244;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #9ca3af;
+      }
+      .md-code-lang { text-transform: lowercase; letter-spacing: 0.03em; }
+      .md-code-copy {
+        border: 1px solid #334155;
+        background: transparent;
+        color: #cbd5e1;
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .md-code-copy:hover { border-color: var(--accent); color: #34d399; }
+      .md-code-card pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+        white-space: pre;
+        word-break: normal;
+        color: #e5edf7;
+      }
+      .tok-kw { color: #c084fc; font-weight: 600; }
+      .tok-str { color: #86efac; }
+      .tok-num { color: #fdba74; }
+      .tok-cmt { color: #64748b; font-style: italic; }
+      .tok-type { color: #38bdf8; }
+      .md-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .md-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+      .md-table th, .md-table td {
+        padding: 8px 11px;
+        border-bottom: 1px solid var(--border);
+      }
+      .md-table th {
+        background: var(--bg-card-subtle);
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .md-table tr:last-child td { border-bottom: none; }
+      .typing-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 2px;
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+      .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .typing-dots span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        opacity: 0.35;
+        animation: lumTypingPulse 1.2s infinite ease-in-out;
+      }
+      .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+      .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes lumTypingPulse {
+        0%, 80%, 100% { transform: scale(0.78); opacity: 0.35; }
+        40% { transform: scale(1.1); opacity: 1; }
+      }
+      @media (max-width: 768px) {
+        .msg-bubble.ai .md-body { font-size: 14px; gap: 9px; }
+        .md-code-card pre { font-size: 12.5px; padding: 10px 12px; }
+      }
     </style>
 </head>
 <body>
@@ -2969,6 +3333,7 @@
         </div>
       </div>
       <div id="chatLayoutGrid" class="chat-layout">
+        <div id="chatMobileBackdrop" class="chat-mobile-backdrop" aria-hidden="true"></div>
         <div class="chat-sidebar">
           <div class="chat-sidebar-head">
             <div class="sidebar-section-lbl" style="padding:0;margin:0;">Saved Chats</div>
@@ -3295,22 +3660,22 @@
         <!-- Custom Server URL & API -->
         <form id="serverConfigForm" class="right-card" style="display:flex;flex-direction:column;gap:10px;" novalidate>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:14px;font-weight:700;" data-i18n="customServer">Custom Server URL &amp; API</span>
+            <span style="font-size:14px;font-weight:700;" data-i18n="customServer">Hosted Web &amp; API</span>
             <span id="serverStatusPill" class="tag-pill">Default Keyless</span>
           </div>
-          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">Connect a friend&rsquo;s hosted HTTPS backend (FastAPI, Vercel, or OpenAI-compatible endpoint). Leave blank to use the built-in keyless engine.</p>
+          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">Connect a hosted web backend or custom API endpoint. Leave blank to use the built-in LUMINARIES Cloud API.</p>
           <div>
-            <label for="cfgServerUrl" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Hosted Server URL (HTTPS)</label>
-            <input id="cfgServerUrl" class="ws-input" style="width:100%;" type="url" placeholder="https://your-server.vercel.app/api/chat" />
+            <label for="cfgServerUrl" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Hosted Web URL (HTTPS)</label>
+            <input id="cfgServerUrl" class="ws-input" style="width:100%;" type="url" placeholder="https://your-hosted-web.com/api/chat" />
           </div>
           <div>
             <label for="cfgModelName" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Model Name (optional)</label>
-            <input id="cfgModelName" class="ws-input" style="width:100%;" type="text" placeholder="e.g. gpt-4o-mini or lumin-1.2" />
+            <input id="cfgModelName" class="ws-input" style="width:100%;" type="text" placeholder="e.g. lumin-1.2" />
           </div>
           <div>
-            <label for="cfgApiKey" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">API Key / Bearer Token (session-only, optional)</label>
+            <label for="cfgApiKey" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">API Key / Bearer Token (optional)</label>
             <div style="display:flex;gap:6px;">
-              <input id="cfgApiKey" class="ws-input" style="width:100%;" type="password" placeholder="Optional Bearer token (not saved permanently)" />
+              <input id="cfgApiKey" class="ws-input" style="width:100%;" type="password" placeholder="Optional API key (leave blank for default)" />
               <button id="toggleCfgKeyBtn" class="btn-outline-sm" type="button">Show</button>
             </div>
           </div>
@@ -3494,7 +3859,7 @@
           cardCreativity: 'Creativity', cardCreativityDesc: 'Brainstorm and create',
           cardProductivity: 'Productivity', cardProductivityDesc: 'Plan and organize your day',
           cardImageStudio: 'Image Studio', cardImageStudioDesc: 'Create visual concepts',
-          settingsTitle: 'Account & Workspace Settings', activeAccount: 'Active Account', customServer: 'Custom Server URL & API'
+          settingsTitle: 'Account & Workspace Settings', activeAccount: 'Active Account', customServer: 'Hosted Web & API'
         },
         bn: {
           dir: 'ltr',
@@ -4530,11 +4895,23 @@
         syncServerConfigUI();
       }
 
+      const POLLINATIONS_CHAT_ENDPOINT = 'https://gen.pollinations.ai/v1/chat/completions';
+      const POLLINATIONS_DEFAULT_MODEL = 'openai/gpt-5.4-nano';
+      const DEFAULT_POLLINATIONS_KEY = 'sk_Xw9poJhGfAxec8xUayjUqevIKkhrdzon';
+
+      function getActivePollinationsKey() {
+        const custom = (sessionApiKey || '').trim();
+        return custom || DEFAULT_POLLINATIONS_KEY;
+      }
+
       function syncServerConfigUI() {
         document.getElementById('cfgServerUrl').value = serverCfg.url;
         document.getElementById('cfgModelName').value = serverCfg.model;
         document.getElementById('cfgApiKey').value = sessionApiKey;
-        document.getElementById('serverStatusPill').textContent = serverCfg.url ? 'Custom Server' : 'Default Keyless';
+        const hasPolliKey = /^sk_[0-9A-Za-z_-]{10,}$/.test(getActivePollinationsKey());
+        document.getElementById('serverStatusPill').textContent = hasPolliKey
+          ? (serverCfg.url ? 'Custom Hosted Web' : 'Hosted Cloud API')
+          : 'Default API';
       }
 
       document.getElementById('toggleCfgKeyBtn').addEventListener('click', () => {
@@ -4549,7 +4926,7 @@
         e.preventDefault();
         const urlVal = document.getElementById('cfgServerUrl').value.trim();
         const modVal = document.getElementById('cfgModelName').value.trim();
-        const keyVal = document.getElementById('cfgApiKey').value.trim();
+        const keyVal = document.getElementById('cfgApiKey').value.trim() || DEFAULT_POLLINATIONS_KEY;
         const msgEl = document.getElementById('serverTestMsg');
         if (urlVal && !/^https:\/\//i.test(urlVal)) {
           msgEl.style.color = 'var(--error)';
@@ -4579,28 +4956,49 @@
       document.getElementById('testServerBtn').addEventListener('click', async () => {
         const urlVal = document.getElementById('cfgServerUrl').value.trim();
         const keyVal = document.getElementById('cfgApiKey').value.trim();
-        const modVal = document.getElementById('cfgModelName').value.trim();
+        const modVal = document.getElementById('cfgModelName').value.trim() || POLLINATIONS_DEFAULT_MODEL;
         const msgEl = document.getElementById('serverTestMsg');
-        if (!urlVal || !/^https:\/\//i.test(urlVal)) {
+        if (keyVal && /^pk_/i.test(keyVal)) {
           msgEl.style.color = 'var(--error)';
-          msgEl.textContent = 'Enter a valid https:// Server URL first.';
+          msgEl.textContent = 'Invalid key format (HTTP 401). Please use a valid API secret key.';
+          return;
+        }
+        const targetUrl = urlVal || POLLINATIONS_CHAT_ENDPOINT;
+        if (!/^https:\/\//i.test(targetUrl)) {
+          msgEl.style.color = 'var(--error)';
+          msgEl.textContent = 'Enter a valid https:// Hosted Web URL or API key.';
           return;
         }
         msgEl.style.color = 'var(--text-secondary)';
-        msgEl.textContent = 'Testing connection...';
+        msgEl.textContent = 'Testing API connection...';
         try {
           const headers = { 'Content-Type': 'application/json' };
           if (keyVal) headers['Authorization'] = 'Bearer ' + keyVal;
-          const res = await fetch(urlVal, {
+          const res = await fetchWithTimeout(targetUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({ message: 'Ping', model: modVal || undefined, messages: [{ role: 'user', content: 'Reply OK' }] })
-          });
-          msgEl.style.color = res.ok ? 'var(--accent-text)' : 'var(--error)';
-          msgEl.textContent = res.ok ? 'Connected! HTTP ' + res.status : 'Server returned HTTP ' + res.status;
+            body: JSON.stringify({
+              model: modVal,
+              messages: [{ role: 'user', content: 'Reply with OK' }],
+              stream: false
+            })
+          }, 12000);
+          if (res.ok) {
+            msgEl.style.color = 'var(--accent-text)';
+            msgEl.textContent = 'Connected! HTTP ' + res.status;
+          } else if (res.status === 401) {
+            msgEl.style.color = 'var(--error)';
+            msgEl.textContent = 'HTTP 401 Unauthorized — check your API key in Settings.';
+          } else if (res.status === 429) {
+            msgEl.style.color = 'var(--error)';
+            msgEl.textContent = 'HTTP 429 Rate limited — wait a moment and retry.';
+          } else {
+            msgEl.style.color = 'var(--error)';
+            msgEl.textContent = 'Endpoint returned HTTP ' + res.status + '.';
+          }
         } catch (err) {
           msgEl.style.color = 'var(--error)';
-          msgEl.textContent = 'Could not reach server. Default fallback remains active.';
+          msgEl.textContent = 'Could not reach endpoint (network/timeout).';
         }
       });
 
@@ -4905,33 +5303,47 @@
 
         // 1b-2. Direct Concept + Implementation Handlers (Typo-Tolerant)
         if (/\binheritance\b/i.test(low)) {
-          return 'Inheritance & Implementation (OOP)\n\n' +
-            '1) What is Inheritance?\n' +
-            'Inheritance allows a child class (subclass) to reuse fields and methods from a parent class (superclass) using `extends` (Java), `:` (C++), or `class Child(Parent):` (Python). It models an "IS-A" relationship.\n\n' +
-            '2) What is Implementation?\n' +
-            'Implementation means writing the concrete body of methods—especially when a class fulfills an interface contract (`implements` in Java) or overrides an abstract method.\n\n' +
-            '3) Complete Java Example (Inheritance + Interface Implementation):\n' +
-            'interface Playable {\n' +
-            '    void play(); // abstract contract\n' +
-            '}\n\n' +
+          if (/\b(interface|implementation|implement)\b/i.test(low)) {
+            return 'In Java, **inheritance** (`extends`) lets a subclass reuse fields and methods from a parent class, while **implementation** (`implements`) lets a class fulfill an interface contract.\n\n' +
+              '```java\n' +
+              'interface Playable {\n' +
+              '    void play();\n' +
+              '}\n\n' +
+              'class Animal {\n' +
+              '    String name;\n' +
+              '    Animal(String name) { this.name = name; }\n' +
+              '    void eat() { System.out.println(name + " is eating"); }\n' +
+              '}\n\n' +
+              'class Dog extends Animal implements Playable {\n' +
+              '    Dog(String name) { super(name); }\n' +
+              '    @Override\n' +
+              '    public void play() { System.out.println(name + " plays fetch!"); }\n' +
+              '}\n\n' +
+              'public class Main {\n' +
+              '    public static void main(String[] args) {\n' +
+              '        Dog d = new Dog("Buddy");\n' +
+              '        d.eat();   // Inherited from Animal\n' +
+              '        d.play();  // Implemented from Playable\n' +
+              '    }\n' +
+              '}\n' +
+              '```\n\n' +
+              'A Java class can `extend` only one parent class, but it can `implement` multiple interfaces.';
+          }
+          return 'Inheritance is a core concept in Java OOP. It allows one class (a subclass) to acquire the fields and methods of another class (a superclass) using the `extends` keyword.\n\n' +
+            'For example:\n\n' +
+            '```java\n' +
             'class Animal {\n' +
-            '    String name;\n' +
-            '    Animal(String name) { this.name = name; }\n' +
-            '    void eat() { System.out.println(name + " is eating."); }\n' +
-            '}\n\n' +
-            'class Dog extends Animal implements Playable {\n' +
-            '    Dog(String name) { super(name); }\n' +
-            '    @Override\n' +
-            '    public void play() { System.out.println(name + " plays fetch!"); }\n' +
-            '}\n\n' +
-            'public class Main {\n' +
-            '    public static void main(String[] args) {\n' +
-            '        Dog d = new Dog("Buddy");\n' +
-            '        d.eat();   // inherited from Animal\n' +
-            '        d.play();  // implemented from Playable\n' +
+            '    void eat() {\n' +
+            '        System.out.println("Animal is eating");\n' +
             '    }\n' +
             '}\n\n' +
-            'Key Exam Point: A Java class can `extend` only ONE parent class, but can `implement` MULTIPLE interfaces.';
+            'class Dog extends Animal {\n' +
+            '    void bark() {\n' +
+            '        System.out.println("Dog is barking");\n' +
+            '    }\n' +
+            '}\n' +
+            '```\n\n' +
+            'Here, `Dog` inherits the `eat()` method from `Animal`, so you can reuse existing code cleanly without duplicating it.';
         }
 
         if (/\bpolymorphism\b/i.test(low)) {
@@ -5052,6 +5464,165 @@
           } catch (e) {}
         }
 
+        // 4.55. Chemical Reactions of Chemistry (keyless offline-ready)
+        if (/\b(chemical\s+reactions?|types\s+of\s+reactions?|reactions?\s+(?:of|in)\s+chemistry)\b/i.test(low)) {
+          return `### Main Types of Chemical Reactions in Chemistry\n\n` +
+            `1. **Combination (Synthesis) Reaction** (\`A + B → AB\`)\n` +
+            `Two or more reactants combine to form a single product.\n` +
+            `- \`2H₂ + O₂ → 2H₂O\` | \`C + O₂ → CO₂\`\n\n` +
+            `2. **Decomposition Reaction** (\`AB → A + B\`)\n` +
+            `A single compound breaks down into simpler substances (by heat, light, or electricity).\n` +
+            `- \`CaCO₃ → CaO + CO₂\` | \`2H₂O → 2H₂ + O₂\`\n\n` +
+            `3. **Single Displacement Reaction** (\`A + BC → AC + B\`)\n` +
+            `A more reactive element replaces a less reactive element in a compound.\n` +
+            `- \`Zn + CuSO₄ → ZnSO₄ + Cu\`\n\n` +
+            `4. **Double Displacement / Precipitation** (\`AB + CD → AD + CB\`)\n` +
+            `Ions exchange between two compounds, often forming an insoluble precipitate.\n` +
+            `- \`AgNO₃ + NaCl → AgCl↓ + NaNO₃\`\n\n` +
+            `5. **Neutralization (Acid–Base) Reaction**\n` +
+            `An acid reacts with a base to form salt and water.\n` +
+            `- \`HCl + NaOH → NaCl + H₂O\`\n\n` +
+            `6. **Redox (Oxidation–Reduction) Reaction**\n` +
+            `Electrons are transferred: oxidation is loss of electrons (OIL), reduction is gain (RIG).\n` +
+            `- \`2Mg + O₂ → 2MgO\` | Rusting: \`4Fe + 3O₂ + 2xH₂O → 2Fe₂O₃·xH₂O\`\n\n` +
+            `7. **Combustion Reaction**\n` +
+            `A substance burns in oxygen, releasing heat and light.\n` +
+            `- \`CH₄ + 2O₂ → CO₂ + 2H₂O + Heat\``;
+        }
+
+        // 4.5. Math, Physics & Chemistry Formula Sheets (keyless offline-ready)
+        if (/\b(formulas?|equations?|identit(?:y|ies)|cheat\s*sheet)\b/i.test(low)) {
+          const wantsTrig = /\b(trig|trigonometry|sin|cos|tan)\b/i.test(low);
+          const wantsCalc = /\b(calc|calculus|derivative|integral|limit|differentiation|integration)\b/i.test(low);
+          const wantsAlg = /\b(algebra|quadratic|polynomial|logarithm|log|exponent)\b/i.test(low);
+          const wantsGeom = /\b(geometry|mensuration|area|volume|circle|triangle|sphere|cylinder|cone)\b/i.test(low);
+          const wantsPhys = /\b(physics|kinematics|mechanics|force|motion|optics|electricity|thermo)\b/i.test(low);
+          const wantsChem = /\b(chemistry|chem|mole|gas\s*law|molarity|ph|acid|thermochem)\b/i.test(low);
+
+          if (wantsPhys && !/\bmath\b/i.test(low)) {
+            return `### Essential Physics Formulas\n\n` +
+              `**Kinematics & Motion**\n` +
+              `- Velocity: \`v = u + at\`\n` +
+              `- Displacement: \`s = ut + ½at²\`\n` +
+              `- Velocity–Displacement: \`v² = u² + 2as\`\n\n` +
+              `**Force, Work & Energy**\n` +
+              `- Newton's 2nd Law: \`F = ma\`\n` +
+              `- Momentum: \`p = mv\`\n` +
+              `- Work: \`W = F · d · cos(θ)\`\n` +
+              `- Kinetic Energy: \`KE = ½mv²\` | Potential Energy: \`PE = mgh\`\n` +
+              `- Power: \`P = W / t = Fv\`\n\n` +
+              `**Gravitation & Waves**\n` +
+              `- Universal Gravitation: \`F = G(m₁m₂) / r²\`\n` +
+              `- Wave Speed: \`v = fλ\` | Period: \`T = 1 / f\`\n\n` +
+              `**Electricity & Magnetism**\n` +
+              `- Ohm's Law: \`V = IR\`\n` +
+              `- Electrical Power: \`P = VI = I²R = V²/R\`\n` +
+              `- Coulomb's Law: \`F = k(q₁q₂) / r²\`\n\n` +
+              `Want solved numerical examples for any of these? Just name the chapter!`;
+          }
+
+          if (wantsChem && !/\bmath\b/i.test(low)) {
+            return `### Essential Chemistry Formulas\n\n` +
+              `- **Moles:** \`n = mass / molar mass\` | \`N = n × Nₐ\` (\`Nₐ = 6.022 × 10²³\`)\n` +
+              `- **Molarity:** \`M = moles of solute / volume of solution (L)\`\n` +
+              `- **Dilution:** \`M₁V₁ = M₂V₂\`\n` +
+              `- **Ideal Gas Law:** \`PV = nRT\` (\`R = 0.0821 L·atm/(mol·K)\`)\n` +
+              `- **Combined Gas Law:** \`(P₁V₁)/T₁ = (P₂V₂)/T₂\`\n` +
+              `- **pH & pOH:** \`pH = -log[H⁺]\`, \`pOH = -log[OH⁻]\`, \`pH + pOH = 14\` (at 25°C)\n` +
+              `- **Density:** \`ρ = m / V\`\n` +
+              `- **Heat Transfer:** \`q = mcΔT\`\n\n` +
+              `Tell me which topic (stoichiometry, solutions, or thermodynamics) you want to practice!`;
+          }
+
+          if (wantsTrig) {
+            return `### Trigonometry Formulas\n\n` +
+              `- **Pythagorean Identities:** \`sin²θ + cos²θ = 1\`, \`1 + tan²θ = sec²θ\`, \`1 + cot²θ = csc²θ\`\n` +
+              `- **Sum & Difference:** \`sin(A ± B) = sinA·cosB ± cosA·sinB\`, \`cos(A ± B) = cosA·cosB ∓ sinA·sinB\`\n` +
+              `- **Double Angle:** \`sin(2θ) = 2sinθ·cosθ\`, \`cos(2θ) = cos²θ - sin²θ = 1 - 2sin²θ = 2cos²θ - 1\`\n` +
+              `- **Law of Sines:** \`a / sinA = b / sinB = c / sinC\`\n` +
+              `- **Law of Cosines:** \`c² = a² + b² - 2ab·cosC\``;
+          }
+
+          if (wantsCalc) {
+            return `### Calculus Formulas (Derivatives & Integrals)\n\n` +
+              `**Derivatives**\n` +
+              `- Power Rule: \`d/dx (xⁿ) = n·xⁿ⁻¹\`\n` +
+              `- Exponential & Log: \`d/dx (eˣ) = eˣ\`, \`d/dx (ln x) = 1/x\`\n` +
+              `- Trig: \`d/dx (sin x) = cos x\`, \`d/dx (cos x) = -sin x\`, \`d/dx (tan x) = sec²x\`\n` +
+              `- Product Rule: \`(uv)' = u'v + uv'\` | Quotient Rule: \`(u/v)' = (u'v - uv') / v²\`\n\n` +
+              `**Integrals**\n` +
+              `- Power Rule: \`∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C\` (\`n ≠ -1\`)\n` +
+              `- \`∫ (1/x) dx = ln|x| + C\` | \`∫ eˣ dx = eˣ + C\`\n` +
+              `- \`∫ sin x dx = -cos x + C\` | \`∫ cos x dx = sin x + C\`\n` +
+              `- Integration by Parts: \`∫ u dv = uv - ∫ v du\``;
+          }
+
+          if (wantsAlg) {
+            return `### Algebra Formulas\n\n` +
+              `- **Quadratic Formula:** For \`ax² + bx + c = 0\`, \`x = (-b ± √(b² - 4ac)) / (2a)\`\n` +
+              `- **Squares:** \`(a + b)² = a² + 2ab + b²\`, \`(a - b)² = a² - 2ab + b²\`, \`a² - b² = (a - b)(a + b)\`\n` +
+              `- **Cubes:** \`(a ± b)³ = a³ ± 3a²b + 3ab² ± b³\`, \`a³ - b³ = (a - b)(a² + ab + b²)\`\n` +
+              `- **Exponents:** \`aᵐ·aⁿ = aᵐ⁺ⁿ\`, \`(aᵐ)ⁿ = aᵐⁿ\`, \`a⁻ⁿ = 1/aⁿ\`\n` +
+              `- **Logarithms:** \`log(xy) = log x + log y\`, \`log(x/y) = log x - log y\`, \`log(xⁿ) = n·log x\``;
+          }
+
+          if (wantsGeom) {
+            return `### Geometry & Mensuration Formulas\n\n` +
+              `- **Circle:** Area = \`πr²\`, Circumference = \`2πr\`\n` +
+              `- **Triangle:** Area = \`½ × base × height\` | Pythagorean Theorem: \`a² + b² = c²\`\n` +
+              `- **Sphere:** Volume = \`(4/3)πr³\`, Surface Area = \`4πr²\`\n` +
+              `- **Cylinder:** Volume = \`πr²h\`, Total Surface Area = \`2πr(r + h)\`\n` +
+              `- **Cone:** Volume = \`(1/3)πr²h\`, Curved Surface Area = \`πrl\``;
+          }
+
+          // Default comprehensive Math Formulas sheet (for "all formulas", "give me all formulas of math", etc.)
+          return `Here is a clean cheat sheet of the most important **Math Formulas** across core topics:\n\n` +
+            `### 1. Algebra\n` +
+            `- **Quadratic Formula:** \`x = (-b ± √(b² - 4ac)) / (2a)\` for \`ax² + bx + c = 0\`\n` +
+            `- **Identities:** \`(a ± b)² = a² ± 2ab + b²\`, \`a² - b² = (a - b)(a + b)\`\n` +
+            `- **Logarithms:** \`log(ab) = log a + log b\`, \`log(a/b) = log a - log b\`, \`log(aⁿ) = n·log a\`\n\n` +
+            `### 2. Geometry & Mensuration\n` +
+            `- **Triangle Area:** \`½ × base × height\` | **Pythagoras:** \`a² + b² = c²\`\n` +
+            `- **Circle:** Area = \`πr²\`, Circumference = \`2πr\`\n` +
+            `- **Sphere:** Volume = \`(4/3)πr³\`, Surface Area = \`4πr²\`\n` +
+            `- **Cylinder:** Volume = \`πr²h\`, Surface Area = \`2πr(r + h)\`\n\n` +
+            `### 3. Trigonometry\n` +
+            `- **Identities:** \`sin²θ + cos²θ = 1\`, \`1 + tan²θ = sec²θ\`\n` +
+            `- **Double Angle:** \`sin(2θ) = 2sinθ·cosθ\`, \`cos(2θ) = cos²θ - sin²θ\`\n\n` +
+            `### 4. Calculus\n` +
+            `- **Derivative Power Rule:** \`d/dx (xⁿ) = n·xⁿ⁻¹\` | \`d/dx (eˣ) = eˣ\`\n` +
+            `- **Integral Power Rule:** \`∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C\` (\`n ≠ -1\`)\n\n` +
+            `### 5. Probability & Statistics\n` +
+            `- **Mean:** \`μ = (Σxᵢ) / n\` | **Probability:** \`P(A) = favorable / total\`\n` +
+            `- **Bayes' Theorem:** \`P(A|B) = [P(B|A) · P(A)] / P(B)\`\n\n` +
+            `Tell me which specific branch (Algebra, Calculus, Trigonometry, Geometry, or Physics) you want deeper formulas or solved examples for!`;
+        }
+
+        // 4.6. Common Academic & CS Comparisons ("difference between X and Y" / "X vs Y")
+        if (/\b(difference\s+between|compare|vs\.?|versus)\b/i.test(low)) {
+          if (/\b(process|thread)\b/i.test(low)) {
+            return `| Feature | Process | Thread |\n| --- | --- | --- |\n| Memory | Isolated address space | Shares heap & code with siblings |\n| Overhead | Heavyweight (slow context switch) | Lightweight (fast context switch) |\n| Communication | Needs IPC (pipes, sockets) | Direct via shared memory |\n| Crash impact | Isolated from other processes | Can crash the whole process |`;
+          }
+          if (/\b(tcp|udp)\b/i.test(low)) {
+            return `| Feature | TCP | UDP |\n| --- | --- | --- |\n| Connection | Connection-oriented (3-way handshake) | Connectionless |\n| Reliability | Guaranteed delivery, ACKs, ordering | Best-effort, no retransmission |\n| Speed | Moderate overhead | Very fast, low latency |\n| Use cases | HTTP/HTTPS, SSH, Email | Streaming, DNS, Online gaming |`;
+          }
+          if (/\b(stack|queue)\b/i.test(low)) {
+            return `| Feature | Stack | Queue |\n| --- | --- | --- |\n| Order | LIFO (Last In, First Out) | FIFO (First In, First Out) |\n| Operations | \`push()\`, \`pop()\`, \`peek()\` | \`enqueue()\`, \`dequeue()\` |\n| Pointer(s) | Single end (\`top\`) | Two ends (\`front\` & \`rear\`) |\n| Use cases | Function calls, Undo, DFS | Task scheduling, Buffers, BFS |`;
+          }
+          if (/\b(sql|nosql)\b/i.test(low)) {
+            return `| Feature | SQL (Relational) | NoSQL (Non-Relational) |\n| --- | --- | --- |\n| Structure | Fixed tables & schemas | Flexible documents, key-value, or graphs |\n| Scaling | Mostly vertical | Horizontal (sharding-friendly) |\n| Consistency | Strong ACID transactions | Eventual or tunable consistency |\n| Examples | PostgreSQL, MySQL | MongoDB, Redis, DynamoDB |`;
+          }
+          if (/\b(compiler|interpreter)\b/i.test(low)) {
+            return `| Feature | Compiler | Interpreter |\n| --- | --- | --- |\n| Execution | Translates whole program first | Translates & runs line by line |\n| Speed | Faster runtime execution | Slower runtime, faster start |\n| Errors | Reports all syntax errors after scan | Stops at first error encountered |\n| Examples | C, C++, Rust | Python, JavaScript, Ruby |`;
+          }
+          if (/\b(bfs|dfs)\b/i.test(low)) {
+            return `| Feature | BFS (Breadth-First Search) | DFS (Depth-First Search) |\n| --- | --- | --- |\n| Data Structure | Queue | Stack / Recursion |\n| Traversal | Level by level | Deep along each branch first |\n| Shortest Path | Guarantees shortest path (unweighted) | Does not guarantee shortest path |\n| Use cases | Shortest path, Peer discovery | Cycle detection, Topological sort |`;
+          }
+          if (/\b(mitosis|meiosis)\b/i.test(low)) {
+            return `| Feature | Mitosis | Meiosis |\n| --- | --- | --- |\n| Purpose | Growth & tissue repair | Sexual reproduction (gametes) |\n| Divisions | 1 cell division | 2 cell divisions |\n| Daughter cells | 2 identical diploid (2n) cells | 4 genetically unique haploid (n) cells |`;
+          }
+        }
+
         // 5. Viva / Exam / Quiz requests right inside Chat
         if (/\b(viva|oral\s*exam|interview|test\s*me|quiz\s*me|ask\s*me\s*questions?)\b/i.test(low)) {
           return `Yes, I can take your viva right now! Let\'s start:\n\nExaminer Q1: In Data Structures & Algorithms, why is QuickSort often faster in practice than MergeSort even though QuickSort\'s worst-case time complexity is O(n²)?\n\nReply with your answer (and how confident you feel), and I will evaluate it and ask your follow-up question. (You can also open Tools → 01. AI Viva Simulator for the 45-second defense timer and voice mode!)`;
@@ -5071,11 +5642,55 @@
           return `Here is a quick Algorithms & DSA guide:\n\n• Sorting: MergeSort & HeapSort guarantee O(n log n) worst-case; QuickSort averages O(n log n) in-place.\n• Graph Traversal: BFS uses a Queue (best for shortest path in unweighted graphs); DFS uses a Stack/recursion (best for cycle detection & topological sort).\n• Dynamic Programming: Use DP when a problem has Overlapping Subproblems + Optimal Substructure (e.g., 0/1 Knapsack, LCS).`;
         }
 
-        // 7. Natural, direct conversational fallback (no robotic preview/offline disclaimers)
-        if (/^(can|could|will|would|do|are|is)\s+you\b/i.test(low)) {
-          return `Yes! Tell me the exact subject, topic, or question you want help with (for example: "take my OS viva", "explain TCP 3-way handshake", "write a Python sorting program", or "write a paragraph on AI") and I\'ll jump right in.`;
+        // 6.5. General Programming Language Overview (offline-safe fallback)
+        if (/\b(tell\s+me\s+about|what\s+is|explain|about)\s+python\b/i.test(low) || /^python\??$/i.test(low)) {
+          return 'Python is a high-level, interpreted programming language known for its clean, readable syntax and huge ecosystem of libraries. It is widely used for web development, data science, artificial intelligence, automation, and scripting.\n\n' +
+            'Here is a quick example:\n\n' +
+            '```python\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("LUMINARIES"))\n```\n\n' +
+            'Because it uses indentation instead of braces and handles memory automatically, Python is one of the fastest languages to learn and build with.';
         }
-        return `Sure—let\'s work on "${q}". Tell me what specific part you want me to explain, solve, code, or quiz you on, and I\'ll break it down step by step.`;
+        if (/\bcapital\b/i.test(low) && /\bbangladesh\b/i.test(low)) {
+          return `The capital of Bangladesh is Dhaka, which is also the country's largest city and its economic, political, and educational center.`;
+        }
+        if (/\b(independence|liberation|victory\s*day)\b/i.test(low) && /\bbangladesh\b/i.test(low)) {
+          return `Bangladesh's Independence Day is March 26 (1971), and Victory Day (Bijoy Dibosh) is December 16 (1971), marking the end of the Bangladesh Liberation War.`;
+        }
+        if (/\b(photosynthesis)\b/i.test(low)) {
+          return `Photosynthesis is the process by which green plants, algae, and some bacteria convert sunlight, water (H₂O), and carbon dioxide (CO₂) into glucose (C₆H₁₂O₆) and oxygen (O₂) inside chloroplasts using chlorophyll.\n\nEquation: 6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂`;
+        }
+        if (/\b(newton'?s?\s*(three|3)?\s*laws?|laws?\s*of\s*motion)\b/i.test(low)) {
+          return `Newton's Three Laws of Motion:\n1. First Law (Inertia): An object stays at rest or in uniform motion unless acted on by a net external force.\n2. Second Law (F = ma): Force equals mass times acceleration.\n3. Third Law (Action–Reaction): For every action, there is an equal and opposite reaction.`;
+        }
+        if (/\b(ohm'?s?\s*law)\b/i.test(low)) {
+          return `Ohm's Law states that the current (I) flowing through a conductor between two points is directly proportional to the voltage (V) and inversely proportional to the resistance (R): V = I × R.`;
+        }
+
+        // 7. Natural, direct conversational fallback (no robotic preview/offline disclaimers)
+        // 6.6. Java Inheritance & Machine Learning (clean conversational teaching explanations)
+        if (/\bjava\b/i.test(low) && /\binheritance\b/i.test(low)) {
+          return 'Inheritance is a core Object-Oriented Programming (OOP) concept in Java that lets one class (the **subclass** or child) inherit fields and methods from another class (the **superclass** or parent) using the `extends` keyword.\n\n' +
+            'It helps you reuse code cleanly and build logical hierarchies. For example:\n\n' +
+            '```java\nclass Animal {\n    void eat() {\n        System.out.println("Animal is eating");\n    }\n}\n\nclass Dog extends Animal {\n    void bark() {\n        System.out.println("Dog is barking");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        d.eat();  // inherited from Animal\n        d.bark(); // defined in Dog\n    }\n}\n```\n\n' +
+            'Java supports single, multilevel, and hierarchical inheritance with classes, and achieves multiple inheritance through **interfaces** (`implements`).';
+        }
+        if (/\bmachine\s+learning\b/i.test(low) || (/\bml\b/i.test(low) && /\b(explain|what\s+is|simple|basics|more)\b/i.test(low))) {
+          if (/\b(deep|more|detail|continue|types|supervised|unsupervised|reinforcement)\b/i.test(low)) {
+            return 'Building on that, machine learning is usually grouped into three main types:\n\n' +
+              '1. **Supervised Learning** — The model learns from labeled examples (input + correct answer). Examples: spam filters, predicting house prices, diagnosing images.\n' +
+              '2. **Unsupervised Learning** — The model finds hidden patterns in unlabeled data on its own. Examples: grouping customers by shopping habits, anomaly detection.\n' +
+              '3. **Reinforcement Learning** — An agent learns by trial and error, earning rewards for good decisions. Examples: game-playing AI, robotics.\n\n' +
+              '**How training works in 3 steps:** feed data into a model → measure how wrong its predictions are (the *loss*) → adjust internal weights to reduce that error over many rounds.';
+          }
+          return '**Machine learning (ML)** is a way of teaching computers to learn patterns from data instead of writing explicit step-by-step rules for every case.\n\n' +
+            'Think of it like teaching a child to recognize cats: instead of listing rules like "pointy ears + whiskers," you show hundreds of cat photos until they spot the pattern themselves. An ML model does the same thing mathematically—it studies examples, learns what features matter, and then makes predictions on new, unseen data.\n\n' +
+            'You already see it every day in spam filters, YouTube/Spotify recommendations, voice assistants, and fraud alerts. Want to dive into the 3 main types of machine learning?';
+        }
+
+        // 7. Natural, direct conversational fallback (honest about Pollinations.ai key requirement)
+        if (/^(can|could|will|would|do|are|is)\s+you\b/i.test(low)) {
+          return `Yes! Tell me the exact subject, topic, or question you want help with (for example: "What is Java inheritance?", "Explain machine learning in simple words", or "What is 25 × 48?") and I\'ll jump right in.`;
+        }
+        return `I couldn't reach the live AI API right now to answer "${q}". Please check your internet connection or Hosted Web & API settings and try again.`;
       }
 
       async function fetchWithTimeout(url, options, ms) {
@@ -5088,66 +5703,781 @@
         }
       }
 
-      async function askAI(systemPrompt, userPrompt) {
-        const sys = String(systemPrompt || 'You are Lumin-1.2, a helpful academic and coding AI assistant.') + ' Automatically understand spelling typos or phonetic spellings in user prompts (e.g. phythin -> Python, languge -> language) and answer the intended question directly.';
-        const usr = String(userPrompt || '');
-        const isLongReq = /\b(100|200|300|400|500|essay|long|detailed)\b/i.test(usr);
-        const fastMs = isLongReq ? 14000 : 5500;
+      function escapeHtmlSafe(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-        if (serverCfg.url && /^https:\/\//i.test(serverCfg.url)) {
+      function highlightCodeHtml(code, lang) {
+        const escaped = escapeHtmlSafe(code);
+        const tokens = [];
+        const hold = (htmlStr) => {
+          const id = '@@TOK' + tokens.length + '@@';
+          tokens.push(htmlStr);
+          return id;
+        };
+        let s = escaped;
+        // Comments (//..., /*...*/, #... for python/bash)
+        s = s.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)/g, m => hold('<span class="tok-cmt">' + m + '</span>'));
+        if (/^(py|python|sh|bash|yaml|yml)$/i.test(lang || '')) {
+          s = s.replace(/(#[^\n]*)/g, m => hold('<span class="tok-cmt">' + m + '</span>'));
+        }
+        // Strings
+        s = s.replace(/(&quot;(?:\\.|[^&]|&(?!quot;))*?&quot;|'(?:\\.|[^'\n])*?'|`(?:\\.|[^`])*?`)/g, m => hold('<span class="tok-str">' + m + '</span>'));
+        // Keywords
+        s = s.replace(/\b(public|private|protected|class|interface|extends|implements|static|void|return|if|else|for|while|switch|case|break|continue|new|try|catch|finally|throw|import|from|export|default|function|const|let|var|async|await|def|elif|pass|with|as|in|not|and|or|true|false|null|None|True|False|struct|int|float|double|boolean|bool|char|String|SELECT|FROM|WHERE|JOIN|GROUP BY|ORDER BY|INSERT|UPDATE|DELETE)\b/g, '<span class="tok-kw">$1</span>');
+        // Numbers
+        s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+        // Restore held tokens
+        tokens.forEach((val, i) => { s = s.replace('@@TOK' + i + '@@', val); });
+        return s;
+      }
+
+      function renderInlineMarkdown(text) {
+        const codeSpans = [];
+        let s = escapeHtmlSafe(text);
+        s = s.replace(/`([^`\n]+)`/g, (_, c) => {
+          const key = '@@ICODE' + codeSpans.length + '@@';
+          codeSpans.push('<code class="md-inline-code">' + c + '</code>');
+          return key;
+        });
+        // Markdown links [text](https://...)
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, lbl, url) => {
+          const key = '@@ICODE' + codeSpans.length + '@@';
+          codeSpans.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + lbl + '</a>');
+          return key;
+        });
+        // Auto-link bare https:// URLs
+        s = s.replace(/(https?:\/\/[^\s<)]+)/g, (url) => {
+          const cleanUrl = url.replace(/[.,;!?]+$/, '');
+          const trail = url.slice(cleanUrl.length);
+          const key = '@@ICODE' + codeSpans.length + '@@';
+          codeSpans.push('<a href="' + cleanUrl + '" target="_blank" rel="noopener noreferrer">' + cleanUrl + '</a>');
+          return key + trail;
+        });
+        // Bold & italic
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+        codeSpans.forEach((val, i) => { s = s.replace('@@ICODE' + i + '@@', val); });
+        return s;
+      }
+
+      function renderChatMarkdown(rawText) {
+        const src = String(rawText || '').replace(/\r\n?/g, '\n').trim();
+        if (!src) return '';
+        // Extract fenced code blocks first
+        const codeBlocks = [];
+        const withPlaceholders = src.replace(/```([a-zA-Z0-9_+.#-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+          const cleanLang = (lang || 'code').trim();
+          const cleanCode = code.replace(/\n$/, '');
+          const encoded = encodeURIComponent(cleanCode);
+          const key = '\n@@CODEBLOCK_' + codeBlocks.length + '@@\n';
+          codeBlocks.push(
+            '<div class="md-code-card">' +
+              '<div class="md-code-head">' +
+                '<span class="md-code-lang">' + escapeHtmlSafe(cleanLang) + '</span>' +
+                '<button type="button" class="md-code-copy" data-copy-code="' + encoded + '">Copy code</button>' +
+              '</div>' +
+              '<pre><code>' + highlightCodeHtml(cleanCode, cleanLang) + '</code></pre>' +
+            '</div>'
+          );
+          return key;
+        });
+
+        const lines = withPlaceholders.split('\n');
+        const out = [];
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+          if (!trimmed) { i++; continue; }
+
+          const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+          if (cbMatch) {
+            out.push(codeBlocks[Number(cbMatch[1])]);
+            i++;
+            continue;
+          }
+
+          // Headings
+          const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+          if (hMatch) {
+            const lvl = hMatch[1].length;
+            out.push('<h' + lvl + '>' + renderInlineMarkdown(hMatch[2]) + '</h' + lvl + '>');
+            i++;
+            continue;
+          }
+
+          // Markdown table
+          if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+            const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+            const headers = parseRow(trimmed);
+            i += 2;
+            const bodyRows = [];
+            while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+              bodyRows.push(parseRow(lines[i]));
+              i++;
+            }
+            const thead = '<thead><tr>' + headers.map(h => '<th>' + renderInlineMarkdown(h) + '</th>').join('') + '</tr></thead>';
+            const tbody = '<tbody>' + bodyRows.map(r => '<tr>' + r.map(c => '<td>' + renderInlineMarkdown(c) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+            out.push('<div class="md-table-wrap"><table class="md-table">' + thead + tbody + '</table></div>');
+            continue;
+          }
+
+          // Blockquote
+          if (/^>\s?/.test(trimmed)) {
+            const qLines = [];
+            while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+              qLines.push(renderInlineMarkdown(lines[i].trim().replace(/^>\s?/, '')));
+              i++;
+            }
+            out.push('<blockquote>' + qLines.join('<br>') + '</blockquote>');
+            continue;
+          }
+
+          // Unordered list
+          if (/^([-*•])\s+/.test(trimmed)) {
+            const items = [];
+            while (i < lines.length && /^([-*•])\s+/.test(lines[i].trim())) {
+              items.push('<li>' + renderInlineMarkdown(lines[i].trim().replace(/^([-*•])\s+/, '')) + '</li>');
+              i++;
+            }
+            out.push('<ul>' + items.join('') + '</ul>');
+            continue;
+          }
+
+          // Ordered list
+          if (/^\d+\.\s+/.test(trimmed)) {
+            const items = [];
+            while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+              items.push('<li>' + renderInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>');
+              i++;
+            }
+            out.push('<ol>' + items.join('') + '</ol>');
+            continue;
+          }
+
+          // Paragraph (group consecutive plain lines)
+          const pLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() !== '' &&
+            !/^@@CODEBLOCK_\d+@@$/.test(lines[i].trim()) &&
+            !/^#{1,3}\s+/.test(lines[i].trim()) &&
+            !/^([-*•]|\d+\.)\s+/.test(lines[i].trim()) &&
+            !/^>\s?/.test(lines[i].trim())
+          ) {
+            pLines.push(renderInlineMarkdown(lines[i].trim()));
+            i++;
+          }
+          if (pLines.length) out.push('<p>' + pLines.join('<br>') + '</p>');
+        }
+        return out.join('');
+      }
+
+      function trySolveMathQuery(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s.length > 140 || /\[DOC_CONTENT_START\]/.test(s)) return null;
+        // Handle "X% of Y"
+        const pct = s.match(/(?:what\s+is\s+|calculate\s+|find\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)\s+of\s+(\d+(?:\.\d+)?)\??$/i);
+        if (pct) {
+          const p = parseFloat(pct[1]), base = parseFloat(pct[2]);
+          const ans = +(p * 0.01 * base).toPrecision(12);
+          return `**${p}% of ${base} = ${ans.toLocaleString('en-US')}**`;
+        }
+        // Handle natural arithmetic like "What is 25 × 48?", "calculate 120 / 8", "sqrt(144)"
+        let expr = s
+          .replace(/^(?:what\s+is|what's|calculate|compute|evaluate|solve|find)\s+/i, '')
+          .replace(/\?+$/g, '')
+          .replace(/×|✕|✖/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−|–/g, '-')
+          .replace(/\b(?:times|multiplied\s+by)\b/gi, '*')
+          .replace(/\b(?:divided\s+by|over)\b/gi, '/')
+          .replace(/\bplus\b/gi, '+')
+          .replace(/\bminus\b/gi, '-')
+          .replace(/\bsquared\b/gi, '**2')
+          .replace(/\bcubed\b/gi, '**3')
+          .replace(/\bsqrt\s*\(([^)]+)\)/gi, 'Math.sqrt($1)')
+          .replace(/\^/g, '**')
+          .trim();
+        if (!/\d/.test(expr)) return null;
+        if (!/^[0-9+\-*/().\s,Mathsqrt]+$/.test(expr)) return null;
+        // Must contain at least one operator or sqrt
+        if (!/[+\-*/]|Math\.sqrt/.test(expr)) return null;
+        try {
+          const cleanExpr = expr.replace(/,/g, '');
+          const val = Function('"use strict"; return (' + cleanExpr + ')')();
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            const rounded = Number.isInteger(val) ? val : +val.toPrecision(10);
+            const displayExpr = s.replace(/^(?:what\s+is|what's|calculate|compute|evaluate|solve|find)\s+/i, '').replace(/\?+$/g, '').trim();
+            return `**${displayExpr} = ${rounded}**`;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function tryAnswerHistoryMetaQuery(raw, history) {
+        const low = String(raw || '').trim().toLowerCase();
+        if (!/\b(what\s+did\s+i\s+ask|what\s+was\s+my\s+(last|previous)\s+question|my\s+previous\s+question|what\s+have\s+i\s+asked|what\s+did\s+we\s+talk\s+about|earlier\s+question)\b/i.test(low)) {
+          return null;
+        }
+        const prevUsers = (Array.isArray(history) ? history : [])
+          .filter(m => m && m.role === 'user' && m.text)
+          .map(m => String(m.text).replace(/\n?\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '').trim())
+          .filter(t => t && t.toLowerCase() !== low);
+        if (!prevUsers.length) {
+          return "You haven't asked any previous questions in this conversation yet—this is your first message here.";
+        }
+        const last = prevUsers[prevUsers.length - 1];
+        if (prevUsers.length === 1) {
+          return `Previously, you asked:\n\n> "${last}"`;
+        }
+        const recent = prevUsers.slice(-5).map((q, i) => `${i + 1}. ${q}`).join('\n');
+        return `Your previous question was **"${last}"**.\n\nHere are your recent questions in this chat:\n${recent}`;
+      }
+
+      function classifyQueryIntent(raw) {
+        const s = String(raw || '').trim();
+        const cleaned = s
+          .replace(/\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '')
+          .replace(/[?!.]+$/g, '')
+          .replace(/\b(bro|bhai|plz|please)\b/gi, ' ')
+          .replace(/\b(\w+)\s+\1\b/gi, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        // Strip common conversational prefixes ("tell me the name of", "can you tell me who is", "what is the name of", etc.)
+        const stripped = cleaned
+          .replace(/^(?:(?:can|could|would)\s+you\s+)?(?:do\s+you\s+know\s+)?(?:tell\s+me|give\s+me|say|show\s+me|find)\s+/i, '')
+          .replace(/^(?:who|what)\s+(?:is|'s|are)\s+/i, '')
+          .replace(/^(?:the\s+)?name\s+of\s+/i, '')
+          .replace(/^the\s+/i, '')
+          .trim();
+
+        const rolePat = '(president|prime\\s+minister|chancellor|king|queen|monarch|emperor|ceo|chief\\s+executive|chief\\s+adviser|governor|mayor|chief\\s+minister|secretary[\\s-]general|speaker|chief\\s+justice|chairman)';
+
+        const INVALID_ENTITY_WORDS = new Set([
+          'and', 'or', 'name', 'names', 'current', 'present', 'incumbent', 'new', 'now', 'today',
+          'president', 'prime', 'minister', 'prime minister', 'chancellor', 'king', 'queen',
+          'ceo', 'governor', 'mayor', 'who', 'what', 'which', 'the', 'of', 'is', 'are', 'more', 'tell', 'me'
+        ]);
+        const cleanOfficeEntity = (rawEnt) => {
+          const cleanedEnt = String(rawEnt || '')
+            .trim()
+            .replace(/^(?:(?:the\s+)?names?\s+of\s+|the\s+|of\s+|and\s+)/i, '')
+            .replace(/\s+(?:right\s+now|currently|today|now|names?)$/i, '')
+            .trim();
+          if (!cleanedEnt || cleanedEnt.length < 2) return '';
+          const lowEnt = cleanedEnt.toLowerCase();
+          if (INVALID_ENTITY_WORDS.has(lowEnt)) return '';
+          const toks = lowEnt.split(/\s+/);
+          if (toks.every(t => INVALID_ENTITY_WORDS.has(t))) return '';
+          return cleanedEnt;
+        };
+
+        // 1a-multi. Multi-role officeholder intent: "[current] <role1> and <role2> [name] of <entity>"
+        const multiOffMatch = stripped.match(new RegExp('^(?:(?:current|cureent|curent|present|incumbent|new|now)\\s+)?' + rolePat + '\\s+(?:and|&)\\s+(?:the\\s+)?(?:(?:current|cureent|curent|present|incumbent|new|now)\\s+)?' + rolePat + '\\s+(?:(?:names?\\s+)?of\\s+)?(?:the\\s+)?(.+?)$', 'i'));
+        if (multiOffMatch) {
+          const r1 = multiOffMatch[1].trim().replace(/\s+/g, ' ');
+          const r2 = multiOffMatch[2].trim().replace(/\s+/g, ' ');
+          const entity = cleanOfficeEntity(multiOffMatch[3]);
+          if (entity.length >= 2) {
+            return { type: 'multi_officeholder', roles: [r1, r2], entity, clean: `${r1} and ${r2} of ${entity}` };
+          }
+        }
+
+        // 1a. Officeholder intent: "[current] <role> [name] of <entity>"
+        const offMatch = stripped.match(new RegExp('^(?:(?:current|cureent|curent|present|incumbent|new|now)\\s+)?' + rolePat + '\\s+(?:(?:names?\\s+)?of\\s+)?(?:the\\s+)?(.+?)$', 'i'));
+        if (offMatch) {
+          const role = offMatch[1].trim().replace(/\s+/g, ' ');
+          const entity = cleanOfficeEntity(offMatch[2]);
+          if (entity.length >= 2) {
+            return { type: 'officeholder', role, entity, clean: `${role} of ${entity}` };
+          }
+        }
+
+        // 1b. Reversed officeholder intent: "<entity> [current] <role> [name]" (e.g. "bangladesh prime minister name")
+                const revOffMatch = stripped.match(new RegExp('^(.+?)\\s+(?:(?:current|cureent|curent|present|incumbent|new)\\s+)?' + rolePat + '(?:\\s+(?:name|now|today|currently))?$', 'i'));
+        if (revOffMatch) {
+          const rawEnt = revOffMatch[1].trim().replace(/'s$/i, '');
+          const entity = cleanOfficeEntity(rawEnt);
+          const role = revOffMatch[2].trim().replace(/\s+/g, ' ');
+          if (entity && entity.length >= 2 && entity.split(/\s+/).length <= 4) {
+            return { type: 'officeholder', role, entity, clean: `${role} of ${entity}` };
+          }
+        }
+
+        // 2. Programming language overview ("Tell me about Python", "What is Rust?")
+        const progMatch = cleaned.match(/^(?:tell\s+me\s+about|what\s+is|explain|describe|overview\s+of|about)\s+(python|java|javascript|typescript|c\+\+|c#|rust|golang|go|kotlin|swift|ruby|php|sql)\b/i);
+        if (progMatch) {
+          return { type: 'programming_overview', topic: progMatch[1], clean: `${progMatch[1]} (programming language)` };
+        }
+
+        // 3. Biography / Person ("Who is Albert Einstein?")
+        const whoMatch = cleaned.match(/^who\s+(?:is|was)\s+(.+)$/i);
+        if (whoMatch) {
+          return { type: 'biography', subject: whoMatch[1].trim(), clean: whoMatch[1].trim() };
+        }
+
+        // 4. General explanation / factual
+        const topic = cleaned
+          .replace(/^(?:what|where|when|why|how)\s+(?:is|are|was|were|did|does|do)\s+(?:the\s+)?/i, '')
+          .replace(/^(?:tell\s+me\s+about|explain|define|describe|give\s+me\s+info\s+on|about)\s+(?:the\s+)?/i, '')
+          .trim();
+        return { type: 'factual', subject: topic || cleaned, clean: topic || cleaned };
+      }
+
+      function stripWikiMarkup(raw) {
+        let s = String(raw || '');
+        s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
+        s = s.replace(/<ref[^>]*\/>/gi, '');
+        s = s.replace(/<!--[\s\S]*?-->/g, '');
+        s = s.replace(/<br\s*\/?>/gi, ' ');
+        s = s.replace(/<[^>]+>/g, '');
+        // Unwrap [[Target|Display]] -> Display, [[Target]] -> Target
+        s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2');
+        s = s.replace(/\[\[([^\]]+)\]\]/g, '$1');
+        // Unwrap common templates like {{nowrap|Xi Jinping}}, {{small|...}}
+        for (let pass = 0; pass < 3; pass++) {
+          s = s.replace(/\{\{(?:nowrap|small|lang[^|]*|ill|sortname|start date[^|]*)\|([^}]+)\}\}/gi, (_, inner) => {
+            const parts = inner.split('|').filter(p => p && !/=/.test(p));
+            return parts[0] || '';
+          });
+          s = s.replace(/\{\{[^{}]*\}\}/g, '');
+        }
+        return s.replace(/''+/g, '').replace(/\s+/g, ' ').trim();
+      }
+
+      function extractIncumbentFromWikitext(wikitext) {
+        const src = String(wikitext || '');
+        const incMatch = src.match(/\|\s*incumbent\s*=\s*([^\n]+)/i);
+        if (!incMatch) return null;
+        const name = stripWikiMarkup(incMatch[1]).replace(/\s*\(acting\)\s*/i, ' (acting)').trim();
+        if (!name || name.length < 2 || name.length > 90 || /vacant/i.test(name)) return null;
+        const sinceMatch = src.match(/\|\s*(?:incumbentsince|incumbency_start|since)\s*=\s*([^\n]+)/i);
+        const since = sinceMatch ? stripWikiMarkup(sinceMatch[1]).trim() : '';
+        return { name, since };
+      }
+
+      function scoreSearchHitRelevance(hit, requiredTokens, intent) {
+        const titleLow = String(hit.title || '').toLowerCase();
+        const snipLow = String(hit.snippet || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+        if (!requiredTokens.length) return 0;
+        let titleHits = 0;
+        let snipHits = 0;
+        requiredTokens.forEach(tok => {
+          if (titleLow.includes(tok)) titleHits++;
+          else if (snipLow.includes(tok)) snipHits++;
+        });
+        // Reject academic journals, book series, films, albums, and disambiguation pages unless explicitly asked
+        if (/\b(annals of|journal of|proceedings of|magazine|film\)|album\)|novel\)|tv series\)|disambiguation\))/i.test(titleLow)) return 0;
+        // Reject completely unrelated hits (e.g. Phil Collins for Bangladesh)
+        if (titleHits === 0 && snipHits < Math.ceil(requiredTokens.length * 0.75)) return 0;
+        let score = (titleHits * 3) + (snipHits * 1);
+        if (intent.type === 'officeholder') {
+          const entLow = intent.entity.toLowerCase();
+          const roleLow = intent.role.toLowerCase();
+          // Must reference the country/organization entity!
+          if (!titleLow.includes(entLow) && !snipLow.includes(entLow)) return 0;
+          if (titleLow.includes(roleLow) && titleLow.includes(entLow)) score += 10;
+          if (/^list\s+of\b/i.test(titleLow)) score -= 6;
+        }
+        if (intent.type === 'programming_overview') {
+          if (titleLow.includes('programming language')) score += 10;
+          if (/\b(snake|genus|monty|film|album)\b/i.test(titleLow)) score -= 12;
+        }
+        if (intent.type === 'biography') {
+          const subjLow = intent.subject.toLowerCase();
+          if (titleLow === subjLow) score += 12;
+          else if (titleLow.includes(subjLow)) score += 6;
+        }
+        return score;
+      }
+
+      async function fetchVerifiedKnowledge(rawPrompt, intent) {
+        const stop = new Set(['the','of','in','a','an','is','are','was','were','who','what','where','when','why','how','current','tell','me','about','explain','define','for','to','and','or','on']);
+        const baseClean = (intent && intent.clean) ? intent.clean : String(rawPrompt || '').trim();
+        const reqTokens = baseClean.toLowerCase().replace(/[^a-z0-9+#\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2 && !stop.has(w));
+        if (!reqTokens.length) return null;
+
+        const queriesToTry = [baseClean];
+        if (intent.type === 'officeholder') {
+          queriesToTry.push(`${intent.role} of the ${intent.entity}`);
+          queriesToTry.push(`${intent.entity} ${intent.role}`);
+        } else if (intent.type === 'programming_overview') {
+          queriesToTry.push(`${intent.topic} programming language`);
+        }
+
+        let bestTitle = null;
+
+        // Direct exact title lookup with redirects=1 first for officeholders (e.g. "Prime Minister of Bangladesh", "President of China" -> "President of the People's Republic of China")
+        if (intent.type === 'officeholder') {
+          const toTitleCase = (str) => str.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bOf\b/g, 'of').replace(/\bThe\b/g, 'the');
+          const isChinaPM = /prime\s+minister/i.test(intent.role) && /^(china|prc|people'?s\s+republic\s+of\s+china)$/i.test(intent.entity.trim());
+          const directRoleTitle = isChinaPM ? 'Premier' : toTitleCase(intent.role);
+          const directTitle = `${directRoleTitle} of ${toTitleCase(intent.entity)}`;
           try {
-            const headers = { 'Content-Type': 'application/json' };
-            if (sessionApiKey) headers['Authorization'] = 'Bearer ' + sessionApiKey;
-            const res = await fetchWithTimeout(serverCfg.url, {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({
-                system: sys, message: usr, model: serverCfg.model || undefined,
-                messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }]
-              })
-            }, isLongReq ? 18000 : 7000);
-            if (res.ok) {
-              const ct = (res.headers.get('content-type') || '').toLowerCase();
-              if (ct.includes('application/json')) {
-                const data = await res.json();
-                const reply = data.reply || data.response || data.text || data.content || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
-                if (reply && String(reply).trim()) return String(reply).trim();
-              } else {
-                const txt = await res.text();
-                if (txt && txt.trim()) return txt.trim();
+            const directUrl = 'https://en.wikipedia.org/w/api.php?action=query&redirects=1&prop=revisions&rvprop=content&rvsection=0&rvslots=main&titles=' + encodeURIComponent(directTitle) + '&format=json&origin=*';
+            const dRes = await fetchWithTimeout(directUrl, {}, 4500);
+            if (dRes.ok) {
+              const dData = await dRes.json();
+              const pages = (dData && dData.query && dData.query.pages) || {};
+              const firstPage = Object.values(pages)[0];
+              if (firstPage && !firstPage.missing && firstPage.title) {
+                const rev = firstPage.revisions && firstPage.revisions[0];
+                const wikitext = (rev && rev.slots && rev.slots.main && (rev.slots.main['*'] || rev.slots.main.content)) || (rev && rev['*']) || '';
+                const inc = extractIncumbentFromWikitext(wikitext);
+                if (inc && inc.name) {
+                  const roleLabel = toTitleCase(intent.role);
+                  const entLabel = toTitleCase(intent.entity);
+                  const sinceTxt = inc.since ? ` (in office since ${inc.since})` : '';
+                  const directPageUrl = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(firstPage.title.replace(/ /g, '_'));
+                  return `The current ${roleLabel} of ${entLabel} is **${inc.name}**${sinceTxt}. ([Wikipedia](${directPageUrl}))`;
+                }
+                bestTitle = firstPage.title;
               }
             }
           } catch (e) {}
         }
 
-        // Parallel race: fire POST and compact GET simultaneously so the fastest endpoint wins!
-        const postReq = fetchWithTimeout('https://text.pollinations.ai/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }],
-            model: 'openai',
-            private: true
-          })
-        }, fastMs).then(async r => {
-          if (!r.ok) throw new Error('bad');
-          const t = (await r.text()).trim();
-          if (!t || t.includes('<!DOCTYPE')) throw new Error('empty');
-          return t;
-        });
+        if (!bestTitle) for (const qTry of queriesToTry) {
+          try {
+            const searchUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(qTry) + '&srlimit=6&format=json&origin=*';
+            const sRes = await fetchWithTimeout(searchUrl, {}, 4500);
+            if (!sRes.ok) continue;
+            const sData = await sRes.json();
+            const hits = (sData && sData.query && sData.query.search) || [];
+            let bestScore = 0;
+            for (const h of hits) {
+              const sc = scoreSearchHitRelevance(h, reqTokens, intent);
+              if (sc > bestScore) {
+                bestScore = sc;
+                bestTitle = h.title;
+              }
+            }
+            if (bestTitle && bestScore >= 3) break;
+          } catch (e) {}
+        }
+        if (!bestTitle) return null;
 
-        const compact = (sys.slice(0, 260) + '\n\nUser: ' + usr.slice(0, 650));
-        const getReq = fetchWithTimeout('https://text.pollinations.ai/' + encodeURIComponent(compact), {}, fastMs).then(async r => {
-          if (!r.ok) throw new Error('bad');
-          const t = (await r.text()).trim();
-          if (!t || t.includes('<!DOCTYPE')) throw new Error('empty');
-          return t;
-        });
+        const pageUrl = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(bestTitle.replace(/ /g, '_'));
 
+        // Special verified path for political/executive officeholders: extract live incumbent from infobox!
+        if (intent.type === 'officeholder') {
+          try {
+            const revUrl = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvsection=0&rvslots=main&titles=' + encodeURIComponent(bestTitle) + '&format=json&origin=*';
+            const rRes = await fetchWithTimeout(revUrl, {}, 4500);
+            if (rRes.ok) {
+              const rData = await rRes.json();
+              const pages = (rData && rData.query && rData.query.pages) || {};
+              const firstPage = Object.values(pages)[0];
+              const rev = firstPage && firstPage.revisions && firstPage.revisions[0];
+              const wikitext = (rev && rev.slots && rev.slots.main && (rev.slots.main['*'] || rev.slots.main.content)) || (rev && rev['*']) || '';
+              const inc = extractIncumbentFromWikitext(wikitext);
+              if (inc && inc.name) {
+                const roleLabel = intent.role.replace(/\b\w/g, c => c.toUpperCase());
+                const entLabel = intent.entity.replace(/\b\w/g, c => c.toUpperCase());
+                const sinceTxt = inc.since ? ` (in office since ${inc.since})` : '';
+                return `The current ${roleLabel} of ${entLabel} is **${inc.name}**${sinceTxt}. The ${intent.role.toLowerCase()} serves as a principal leader of ${entLabel}. ([Wikipedia](${pageUrl}))`;
+              }
+            }
+          } catch (e) {}
+          // Never dump an encyclopedia office definition pretending it named the incumbent!
+          return `I couldn't verify the current ${intent.role} of ${intent.entity} automatically from live structured data right now. You can check the latest verified incumbent directly here: [${bestTitle}](${pageUrl}).`;
+        }
+
+        // General factual / biography / science / programming summary with relevance verification
         try {
-          return await Promise.any([postReq, getReq]);
-        } catch (e) {}
-        return buildSmartLocalResponse(sys, usr);
+          const sumUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(bestTitle.replace(/ /g, '_'));
+          const pRes = await fetchWithTimeout(sumUrl, {}, 4500);
+          if (!pRes.ok) return null;
+          const pData = await pRes.json();
+          const extract = (pData && pData.extract || '').trim();
+          if (!extract || extract.length < 25) return null;
+          const extLow = (bestTitle + ' ' + extract).toLowerCase();
+          const matchedTokens = reqTokens.filter(t => extLow.includes(t));
+          if (matchedTokens.length === 0) return null;
+          const finalUrl = (pData && pData.content_urls && pData.content_urls.desktop && pData.content_urls.desktop.page) || pageUrl;
+          const sentences = extract.match(/[^.!?]+[.!?]+/g) || [extract];
+          const concise = sentences.slice(0, 3).join(' ').trim();
+          return `${concise} ([Wikipedia](${finalUrl}))`;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      const LUMIN_CORE_SYSTEM_PROMPT = `You are Lumin-1.2 Core, an intelligent, helpful conversational AI assistant.
+Your primary responsibility is to understand and answer the user's actual question.
+
+Communication:
+- Speak naturally like ChatGPT.
+- Answer directly.
+- Be friendly and intelligent.
+- Understand informal English and grammatical mistakes.
+- Remember relevant previous conversation messages.
+- Handle follow-up questions intelligently.
+- Never invent facts, names, sources or statistics.
+- Correct user mistakes politely.
+- Avoid unnecessary disclaimers.
+- Do not turn every response into a Wikipedia article.
+
+Answering:
+- Simple questions receive short answers.
+- Complex questions receive detailed explanations.
+- Technical questions include practical examples.
+- Programming questions include properly formatted code.
+- Educational questions use clear teaching explanations.
+- Current information must be verified when reliable live search is available.
+- If information cannot be verified, communicate that honestly.
+
+Never return irrelevant search results as answers.
+You are a conversational assistant, not a search-result summarizer.`;
+
+      function extractContextFromHistory(history, currentUsr) {
+        const ctx = { lastEntity: '', lastRole: '', lastTopic: '' };
+        if (!Array.isArray(history) || !history.length) return ctx;
+        let recent = history.filter(m => m && m.text && !m.isTyping).slice(-12);
+        if (currentUsr && recent.length && recent[recent.length - 1].role === 'user' && String(recent[recent.length - 1].text || '').trim() === String(currentUsr).trim()) {
+          recent = recent.slice(0, -1);
+        }
+        for (let i = 0; i < recent.length; i++) {
+          const m = recent[i];
+          const txt = String(m.text || '').replace(/\n?\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '').trim();
+          if (!txt) continue;
+          if (m.role === 'user') {
+            const parsed = classifyQueryIntent(txt);
+            if (parsed.type === 'multi_officeholder') {
+              ctx.lastEntity = parsed.entity;
+              ctx.lastRole = parsed.roles[parsed.roles.length - 1];
+              ctx.lastTopic = parsed.clean;
+            } else if (parsed.type === 'officeholder') {
+              ctx.lastEntity = parsed.entity;
+              ctx.lastRole = parsed.role;
+              ctx.lastTopic = parsed.clean;
+            } else if (!/^(?:and|also|what\s+about|how\s+about|tell\s+me\s+more|more|continue|go\s+on|elaborate|why|prime\s+minister|president)/i.test(txt)) {
+              ctx.lastTopic = txt;
+              const cMatch = txt.match(/\b(?:of|in)\s+(Bangladesh|China|India|Pakistan|USA|United\s+States|UK|United\s+Kingdom|Japan|France|Germany|Russia|Canada|Australia|Brazil|Turkey|Indonesia|Malaysia|Nepal|Sri\s+Lanka)\b/i);
+              if (cMatch) ctx.lastEntity = cMatch[1];
+            }
+          } else if (m.role === 'ai') {
+            const entMatch = txt.match(/\b(?:president|prime\s+minister|premier|chancellor)\s+of\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,2})/);
+            if (entMatch && !/^(?:Name|Current|And)$/i.test(entMatch[1])) {
+              ctx.lastEntity = entMatch[1];
+            }
+          }
+        }
+        return ctx;
+      }
+
+      function resolveFollowUpIntent(usr, history) {
+        const raw = String(usr || '').trim();
+        const cleaned = raw.replace(/[?!.]+$/g, '').replace(/\s+/g, ' ').trim();
+        const ctx = extractContextFromHistory(history, raw);
+
+        // 1. "Tell me more" / "Continue" / "Explain more" -> continue last topic
+        if (/^(?:tell\s+me\s+more|more\s+details?|go\s+on|continue|elaborate|explain\s+more|more)$/i.test(cleaned)) {
+          if (ctx.lastTopic) {
+            return { isFollowUp: true, resolvedQuery: `Explain more details about ${ctx.lastTopic}`, topic: ctx.lastTopic };
+          }
+        }
+
+        // 2. Role-only follow-up: "And prime minister?", "Prime minister name?", "What about president?"
+        const roleOnly = cleaned.match(/^(?:(?:and|also|what\s+about|how\s+about|who\s+is|what\s+is)\s+)?(?:the\s+)?(?:(?:current|present|new)\s+)?(president|prime\s+minister|premier|chancellor|king|queen|ceo|chief\s+adviser|governor|mayor)(?:\s+(?:name|now|currently))?$/i);
+        if (roleOnly && ctx.lastEntity) {
+          const role = roleOnly[1].trim().replace(/\s+/g, ' ');
+          return {
+            isFollowUp: true,
+            resolvedQuery: `Who is the current ${role} of ${ctx.lastEntity}?`,
+            intent: { type: 'officeholder', role, entity: ctx.lastEntity, clean: `${role} of ${ctx.lastEntity}` }
+          };
+        }
+
+        // 3. Country-only follow-up: "And China?", "What about India?"
+        const countryOnly = cleaned.match(/^(?:and|also|what\s+about|how\s+about)\s+(?:the\s+)?([A-Za-z][A-Za-z\s'-]{1,35})$/i);
+        if (countryOnly && ctx.lastRole) {
+          const candidate = countryOnly[1].trim();
+          const badWords = /^(?:name|names|current|present|more|now|today|president|prime\s+minister|premier|chancellor|it|that|this)$/i;
+          if (!badWords.test(candidate)) {
+            return {
+              isFollowUp: true,
+              resolvedQuery: `Who is the current ${ctx.lastRole} of ${candidate}?`,
+              intent: { type: 'officeholder', role: ctx.lastRole, entity: candidate, clean: `${ctx.lastRole} of ${candidate}` }
+            };
+          }
+        }
+
+        return { isFollowUp: false, resolvedQuery: raw, intent: null };
+      }
+
+      async function callPollinationsEndpoint(endpoint, apiKey, model, messages, timeoutMs, onChunk) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+        const isDirectPolli = /gen\.pollinations\.ai/i.test(endpoint);
+        const payload = isDirectPolli
+          ? { model: model || POLLINATIONS_DEFAULT_MODEL, messages, stream: Boolean(onChunk) }
+          : {
+              system: (messages[0] && messages[0].role === 'system') ? messages[0].content : '',
+              message: (messages[messages.length - 1] && messages[messages.length - 1].content) || '',
+              model: model || POLLINATIONS_DEFAULT_MODEL,
+              messages,
+              stream: Boolean(onChunk)
+            };
+
+        const res = await fetchWithTimeout(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        }, timeoutMs || 18000);
+
+        if (!res.ok) {
+          return { ok: false, status: res.status, text: '' };
+        }
+
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        // Real Server-Sent Events (SSE) streaming from Pollinations.ai
+        if (ct.includes('text/event-stream') && res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let fullText = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || '';
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith('data:')) continue;
+              const dataStr = line.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+              try {
+                const evt = JSON.parse(dataStr);
+                if (evt && evt.error) {
+                  return { ok: false, status: 502, text: '' };
+                }
+                const delta = evt && evt.choices && evt.choices[0] && evt.choices[0].delta && evt.choices[0].delta.content;
+                const msgContent = evt && evt.choices && evt.choices[0] && evt.choices[0].message && evt.choices[0].message.content;
+                const piece = typeof delta === 'string' ? delta : (typeof msgContent === 'string' && !fullText ? msgContent : '');
+                if (piece) {
+                  fullText += piece;
+                  if (typeof onChunk === 'function') onChunk(fullText);
+                }
+              } catch (e) {}
+            }
+          }
+          return { ok: Boolean(fullText.trim()), status: 200, text: fullText.trim(), streamed: true };
+        }
+
+        // Standard JSON response
+        if (ct.includes('application/json')) {
+          const data = await res.json();
+          const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+            || (data && (data.reply || data.response || data.text || data.content))
+            || '';
+          const cleanReply = String(reply).trim();
+          if (cleanReply && !/POLLINATIONS_API_KEY\s+is\s+not\s+configured/i.test(cleanReply)) {
+            return { ok: true, status: 200, text: cleanReply, streamed: false };
+          }
+          return { ok: false, status: 502, text: '' };
+        }
+
+        const txt = (await res.text()).trim();
+        if (txt && !txt.includes('<!DOCTYPE')) {
+          return { ok: true, status: 200, text: txt, streamed: false };
+        }
+        return { ok: false, status: 502, text: '' };
+      }
+
+      async function askAI(systemPrompt, userPrompt, history, onChunk) {
+        const usr = String(userPrompt || '').trim();
+        const followUp = resolveFollowUpIntent(usr, history);
+        const effectiveUsr = followUp.resolvedQuery || usr;
+        const intent = followUp.intent || classifyQueryIntent(effectiveUsr);
+
+        // 1. Exact deterministic handlers (instant & always accurate)
+        const histReply = tryAnswerHistoryMetaQuery(usr, history);
+        if (histReply) return histReply;
+        const mathReply = trySolveMathQuery(usr);
+        if (mathReply) return mathReply;
+
+        const modeNote = (systemPrompt && systemPrompt.trim())
+          ? '\n\nActive Workspace Mode Context: ' + systemPrompt.trim()
+          : '';
+        const sys = LUMIN_CORE_SYSTEM_PROMPT + modeNote;
+        const isLongReq = /\b(100|200|300|400|500|essay|long|detailed)\b/i.test(usr);
+        const timeoutMs = isLongReq ? 25000 : 15000;
+        const chosenModel = (serverCfg.model && serverCfg.model.trim()) ? serverCfg.model.trim() : POLLINATIONS_DEFAULT_MODEL;
+
+        // Build full multi-turn conversation messages (system + last 12 turns + current user turn)
+        const histMsgs = Array.isArray(history)
+          ? history
+              .filter(m => m && m.text && !m.isTyping)
+              .slice(-12)
+              .map(m => ({
+                role: m.role === 'ai' ? 'assistant' : 'user',
+                content: String(m.text).replace(/\n?\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '').trim()
+              }))
+              .filter(m => m.content)
+          : [];
+        const fullMessages = [{ role: 'system', content: sys }, ...histMsgs];
+        if (!histMsgs.length || histMsgs[histMsgs.length - 1].role !== 'user' || histMsgs[histMsgs.length - 1].content !== usr) {
+          fullMessages.push({ role: 'user', content: usr });
+        }
+
+        // 2. PRIMARY AI PROVIDER: Pollinations.ai (direct with session sk_... key OR via secure server-side /api/chat proxy)
+        let rateLimited = false;
+        const cleanKey = getActivePollinationsKey();
+        if (cleanKey && /^sk_[0-9A-Za-z_-]{10,}$/.test(cleanKey)) {
+          try {
+            const directUrl = (serverCfg.url && /^https:\/\//i.test(serverCfg.url)) ? serverCfg.url : POLLINATIONS_CHAT_ENDPOINT;
+            const res = await callPollinationsEndpoint(directUrl, cleanKey, chosenModel, fullMessages, timeoutMs, onChunk);
+            if (res.ok && res.text) return res.text;
+            if (res.status === 429) rateLimited = true;
+          } catch (e) {}
+        }
+
+        const proxyUrls = [];
+        if (serverCfg.url && /^https?:\/\//i.test(serverCfg.url) && !/gen\.pollinations\.ai/i.test(serverCfg.url)) {
+          proxyUrls.push(serverCfg.url);
+        }
+        if (typeof location !== 'undefined' && /^https?:$/i.test(location.protocol)) {
+          proxyUrls.push('/api/chat');
+        }
+        for (const ep of proxyUrls) {
+          try {
+            const res = await callPollinationsEndpoint(ep, (ep === serverCfg.url ? cleanKey : ''), chosenModel, fullMessages, timeoutMs, onChunk);
+            if (res.ok && res.text) return res.text;
+            if (res.status === 429) rateLimited = true;
+          } catch (e) {}
+        }
+
+        if (rateLimited) {
+          return 'The AI service is temporarily busy (rate limit reached). Please wait a few seconds and try sending your message again.';
+        }
+
+        // 3. Verified structured officeholder lookup (ONLY when explicitly asking for a current political/executive officeholder and Pollinations is unconfigured)
+        if (intent.type === 'multi_officeholder' && intent.entity) {
+          const results = await Promise.all(intent.roles.map(role =>
+            fetchVerifiedKnowledge(`${role} of ${intent.entity}`, { type: 'officeholder', role, entity: intent.entity, clean: `${role} of ${intent.entity}` })
+          ));
+          const valid = results.filter(Boolean);
+          if (valid.length) return valid.join('\n\n');
+          return `I couldn't verify the current ${intent.roles.join(' and ')} of ${intent.entity} live right now. Please check an official government source or retry shortly.`;
+        }
+        if (intent.type === 'officeholder' && intent.entity) {
+          const verifiedInc = await fetchVerifiedKnowledge(effectiveUsr, intent);
+          if (verifiedInc) return verifiedInc;
+          return `I couldn't verify the current ${intent.role} of ${intent.entity} live right now. Please check an official government source or retry shortly.`;
+        }
+
+        // 4. Clean conversational local fallback for core study/coding/ML/math topics (NO automatic Wikipedia search!)
+        return buildSmartLocalResponse(sys, effectiveUsr);
       }
 
       // ============================================================
@@ -5307,6 +6637,12 @@
 
       function openChatWorkspace(category, initialPrompt) {
         syncChatModeUI(category);
+        const grid = document.getElementById('chatLayoutGrid');
+        const lbl = document.getElementById('chatToggleHistoryLbl');
+        if (grid && window.innerWidth <= 768) {
+          grid.classList.remove('mobile-sb-open');
+          if (lbl) lbl.textContent = 'Show History';
+        }
         document.getElementById('chatModalBackdrop').classList.remove('hidden');
         if (initialPrompt) { createNewChat(category); renderChatWorkspace(); sendChatMessage(initialPrompt); return; }
         const current = appState.chats.find(c => c.id === appState.activeChatId);
@@ -5330,6 +6666,12 @@
           row.addEventListener('click', () => {
             appState.activeChatId = c.id;
             syncChatModeUI(c.category);
+            const grid = document.getElementById('chatLayoutGrid');
+            const lbl = document.getElementById('chatToggleHistoryLbl');
+            if (grid && window.innerWidth <= 768 && grid.classList.contains('mobile-sb-open')) {
+              grid.classList.remove('mobile-sb-open');
+              if (lbl) lbl.textContent = 'Show History';
+            }
             renderChatWorkspace();
           });
           histEl.appendChild(row);
@@ -5342,7 +6684,16 @@
           const div = document.createElement('div');
           div.className = 'msg-bubble ' + m.role;
           const body = document.createElement('div');
-          body.textContent = String(m.text || '').replace(/\n?\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '').trim();
+          const cleanTxt = String(m.text || '').replace(/\n?\[DOC_CONTENT_START\][\s\S]*?\[DOC_CONTENT_END\]/g, '').trim();
+          if (m.role === 'ai' && m.isTyping) {
+            body.className = 'md-body';
+            body.innerHTML = '<div class="typing-indicator"><span class="typing-dots"><span></span><span></span><span></span></span><span>' + escapeHtmlSafe(cleanTxt || 'Thinking') + '</span></div>';
+          } else if (m.role === 'ai') {
+            body.className = 'md-body';
+            body.innerHTML = renderChatMarkdown(cleanTxt);
+          } else {
+            body.textContent = cleanTxt;
+          }
           div.appendChild(body);
           if (m.imageUrl) {
             const img = document.createElement('img');
@@ -5352,7 +6703,7 @@
             img.loading = 'lazy';
             div.appendChild(img);
           }
-          if (m.role === 'ai') {
+          if (m.role === 'ai' && !m.isTyping) {
             const acts = document.createElement('div');
             acts.className = 'msg-acts';
             const spk = document.createElement('button'); spk.type = 'button'; spk.className = 'msg-act-btn'; spk.textContent = '🔊 Listen';
@@ -5363,6 +6714,15 @@
             div.appendChild(acts);
           }
           msgEl.appendChild(div);
+        });
+        msgEl.querySelectorAll('.md-code-copy').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const raw = decodeURIComponent(btn.dataset.copyCode || '');
+            copyText(raw);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          });
         });
         msgEl.scrollTop = msgEl.scrollHeight;
         renderRightSidebar();
@@ -5430,7 +6790,7 @@
             qTokens.forEach(t => { if (chunk.toLowerCase().includes(t)) kwHits++; });
             const kwScore = kwHits / qTokens.length;
             const hybridScore = (vecScore * 0.65) + (kwScore * 0.35);
-            if (hybridScore > 0.08) {
+            if (hybridScore > 0.30) {
               scored.push({ title: doc.title, chunkIndex: idx + 1, text: chunk, score: hybridScore });
             }
           });
@@ -5447,7 +6807,7 @@
         if (active.title.startsWith('New ')) active.title = text.slice(0, 30) + (text.length > 30 ? '...' : '');
         active.time = 'Just now';
         active.messages.push({ role: 'user', text });
-        active.messages.push({ role: 'ai', text: isResearch ? 'Researching topic & synthesizing evidence...' : 'Thinking...' });
+        active.messages.push({ role: 'ai', text: isResearch ? 'Researching topic...' : 'Thinking...', isTyping: true });
         saveAppState();
         renderChatWorkspace();
 
@@ -5456,6 +6816,7 @@
           const isJokeOrCasual = /\b(joke|jokes|funny|meme|memes|riddle|roast|knock knock|pickup line|gossip|tell me something funny)\b/i.test(text);
           const isBareGreeting = /^(hi|hello|hey|yo|sup|whats up|how are you|bro)[!.,\s]*$/i.test(text.trim());
           if (isJokeOrCasual) {
+            active.messages[active.messages.length - 1].isTyping = false;
             active.messages[active.messages.length - 1].text =
               'I am currently in Research Mode, so I focus strictly on academic research, literature synthesis, methodology, and evidence-based analysis rather than jokes or casual chat.\n\n' +
               'Please enter a research topic, paper title, or academic question (for example: "Impact of Retrieval-Augmented Generation on student learning" or "Comparative study of consensus algorithms in distributed systems"), and I will investigate it like a dedicated researcher.';
@@ -5464,6 +6825,7 @@
             return;
           }
           if (isBareGreeting) {
+            active.messages[active.messages.length - 1].isTyping = false;
             active.messages[active.messages.length - 1].text =
               'Hello! You are in Lumin-1.2 Research Mode. Share a research topic, hypothesis, or academic question you want to investigate, and I will provide a structured research brief with key literature directions and methodology.';
             saveAppState();
@@ -5498,40 +6860,59 @@
           const ctx = retrieved.map((r, i) => '[' + (i + 1) + ' ' + r.title + ']: ' + r.text).join('\n');
           sysPrompt += ' Use the following retrieved Library context when relevant:\n' + ctx;
         }
-        let reply = '';
-        try {
-          reply = await askAI(sysPrompt, text);
-        } catch (err) {
-          reply = buildSmartLocalResponse(sysPrompt, text);
+        let effectiveQuery = text;
+        if (/^(?:(?:can|could|will|would)\s+you\s+)?(?:please\s+)?(?:tell\s+me(?:\s+(?:please|bro|now|the\s+answer|the\s+name))?|give\s+me\s+(?:the\s+)?(?:answer|name|names)|answer(?:\s+(?:it|this|me|please))?|explain\s+(?:it|this|that)|who\s+is\s+(?:it|that)|what\s+is\s+the\s+name|this\s+is\s+a?\s*part\s+of\s+study(?:\s+tell\s+me)?)[?!.\s]*$/i.test(text.trim())) {
+          const prevUsers = active.messages.filter(m => m.role === 'user');
+          if (prevUsers.length >= 2) {
+            effectiveQuery = prevUsers[prevUsers.length - 2].text;
+          }
         }
-        if (!reply || !String(reply).trim()) reply = buildSmartLocalResponse(sysPrompt, text);
+        const historySnapshot = active.messages.slice(0, -1);
+        let reply = '';
+        let receivedLiveStream = false;
+        const msgEl = document.getElementById('chatMessages');
+        const liveBubbleBody = msgEl && msgEl.lastElementChild ? msgEl.lastElementChild.firstElementChild : null;
+        const handleStreamChunk = (partialText) => {
+          receivedLiveStream = true;
+          if (liveBubbleBody) {
+            liveBubbleBody.className = 'md-body';
+            liveBubbleBody.innerHTML = renderChatMarkdown(partialText);
+            if (msgEl) msgEl.scrollTop = msgEl.scrollHeight;
+          }
+        };
+        try {
+          reply = await askAI(sysPrompt, effectiveQuery, historySnapshot, handleStreamChunk);
+        } catch (err) {
+          reply = buildSmartLocalResponse(sysPrompt, effectiveQuery);
+        }
+        if (!reply || !String(reply).trim()) reply = buildSmartLocalResponse(sysPrompt, effectiveQuery);
         if (retrieved.length) {
           const citeList = retrieved.map(r => r.title + ' (chunk ' + r.chunkIndex + ', score ' + (r.score * 100).toFixed(0) + '%)').join(' • ');
-          reply += '\n\n[RAG Sources Retrieved: ' + citeList + ']';
+          reply += '\n\n*Library context: ' + citeList + '*';
         }
         active.messages[active.messages.length - 1].text = reply;
+        active.messages[active.messages.length - 1].isTyping = false;
         saveAppState();
-        // Fast word-by-word streaming animation into the last AI bubble
-        const msgEl = document.getElementById('chatMessages');
+        // Smooth Markdown streaming animation only if not already live-streamed via SSE
         const lastBubbleBody = msgEl && msgEl.lastElementChild ? msgEl.lastElementChild.firstElementChild : null;
-        if (lastBubbleBody && reply.length <= 2400) {
+        if (!receivedLiveStream && lastBubbleBody && reply.length <= 2600) {
           const words = reply.split(/(\s+)/);
-          const step = Math.max(2, Math.ceil(words.length / 26));
+          const step = Math.max(3, Math.ceil(words.length / 24));
           let idx = 0;
-          lastBubbleBody.textContent = '';
+          lastBubbleBody.className = 'md-body';
           await new Promise(resolve => {
             const iv = setInterval(() => {
               idx += step;
               if (idx >= words.length) {
                 clearInterval(iv);
-                lastBubbleBody.textContent = reply;
+                lastBubbleBody.innerHTML = renderChatMarkdown(reply);
                 msgEl.scrollTop = msgEl.scrollHeight;
                 resolve();
               } else {
-                lastBubbleBody.textContent = words.slice(0, idx).join('');
+                lastBubbleBody.innerHTML = renderChatMarkdown(words.slice(0, idx).join(''));
                 msgEl.scrollTop = msgEl.scrollHeight;
               }
-            }, 16);
+            }, 18);
           });
         }
         renderChatWorkspace();
@@ -5602,7 +6983,7 @@
       const chatSidebarHideInnerBtn = document.getElementById('chatSidebarHideInnerBtn');
       function toggleChatHistorySidebar() {
         if (!chatLayoutGrid) return;
-        const isMobile = window.innerWidth <= 720;
+        const isMobile = window.innerWidth <= 768;
         if (isMobile) {
           const open = chatLayoutGrid.classList.toggle('mobile-sb-open');
           if (chatToggleHistoryLbl) chatToggleHistoryLbl.textContent = open ? 'Hide Sidebar' : 'Show History';
@@ -5612,6 +6993,15 @@
         }
       }
       if (chatToggleHistoryBtn) chatToggleHistoryBtn.addEventListener('click', toggleChatHistorySidebar);
+      const chatMobileBackdrop = document.getElementById('chatMobileBackdrop');
+      if (chatMobileBackdrop) {
+        chatMobileBackdrop.addEventListener('click', () => {
+          if (chatLayoutGrid && chatLayoutGrid.classList.contains('mobile-sb-open')) {
+            chatLayoutGrid.classList.remove('mobile-sb-open');
+            if (chatToggleHistoryLbl) chatToggleHistoryLbl.textContent = 'Show History';
+          }
+        });
+      }
       const chatModeTriggerBtn = document.getElementById('chatModeTriggerBtn');
       const chatModePopoverEl = document.getElementById('chatModeBar');
       const chatModelTriggerBtn = document.getElementById('chatModelTriggerBtn');
@@ -8243,7 +9633,7 @@ Q4. Kruskal's and Prim's Minimum Spanning Tree comparison.`;
         document.getElementById('kpiChats').textContent = appState.chats.length;
         document.getElementById('kpiLibrary').textContent = appState.library.length;
         document.getElementById('kpiTools').textContent = appState.createdCount;
-        document.getElementById('kpiEngine').textContent = serverCfg.url ? 'Custom HTTPS API' : 'Keyless Cloud';
+        document.getElementById('kpiEngine').textContent = serverCfg.url ? 'Custom Hosted API' : 'Lumin Cloud API';
         renderAnalyticsCharts();
       }
 
